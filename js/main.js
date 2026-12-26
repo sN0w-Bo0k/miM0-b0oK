@@ -4,8 +4,12 @@ let completedLog = {};
 let ownedStickers = { s_daisy: 1, s_coffee: 1, s_olive: 1 };
 let rewards = [];
 let tickets = [];
+let notebookItems = [];
+let selectedNbId = null;
+let dragState = null;
+
 let challengeFilter = 'active';
-let stickerSubTab = 'album';
+let stickerSubTab = 'notebook';
 let stickerCat = 'すべて';
 let ticketTab = 'unused';
 let deleteTargetId = null;
@@ -29,6 +33,7 @@ function loadData() {
     ownedStickers = JSON.parse(localStorage.getItem(STORAGE_KEYS.STICKERS)) || { s_daisy: 1, s_coffee: 1, s_olive: 1 };
     rewards = JSON.parse(localStorage.getItem(STORAGE_KEYS.REWARDS)) || [...DEFAULT_REWARDS];
     tickets = JSON.parse(localStorage.getItem(STORAGE_KEYS.TICKETS)) || [];
+    notebookItems = JSON.parse(localStorage.getItem(STORAGE_KEYS.NOTEBOOK)) || [];
   } catch (e) {
     console.error('loadData error:', e);
   }
@@ -42,6 +47,7 @@ function saveData() {
     localStorage.setItem(STORAGE_KEYS.STICKERS, JSON.stringify(ownedStickers));
     localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(rewards));
     localStorage.setItem(STORAGE_KEYS.TICKETS, JSON.stringify(tickets));
+    localStorage.setItem(STORAGE_KEYS.NOTEBOOK, JSON.stringify(notebookItems));
   } catch (e) {
     console.error('saveData error:', e);
   }
@@ -270,20 +276,29 @@ function renderStickers() {
 
 function setStickerSubTab(tab) {
   stickerSubTab = tab;
+  const nBtn = document.getElementById('subtab-notebook');
   const aBtn = document.getElementById('subtab-album');
   const sBtn = document.getElementById('subtab-shop');
+
+  const nPanel = document.getElementById('panel-notebook');
   const aPanel = document.getElementById('panel-album');
   const sPanel = document.getElementById('panel-shop');
-  if (tab === 'album') {
-    aBtn.className = 'py-2 text-xs font-bold transition bg-mimo-mocha text-mimo-card';
-    sBtn.className = 'py-2 text-xs font-bold transition text-mimo-muted';
-    aPanel.classList.remove('hidden');
-    sPanel.classList.add('hidden');
-  } else {
-    sBtn.className = 'py-2 text-xs font-bold transition bg-mimo-mocha text-mimo-card';
-    aBtn.className = 'py-2 text-xs font-bold transition text-mimo-muted';
-    sPanel.classList.remove('hidden');
-    aPanel.classList.add('hidden');
+  const catBar = document.getElementById('sticker-category-bar');
+
+  const activeCls = 'py-2 text-xs font-bold transition bg-mimo-mocha text-mimo-card';
+  const inactiveCls = 'py-2 text-xs font-bold transition text-mimo-muted';
+
+  nBtn.className = tab === 'notebook' ? activeCls : inactiveCls;
+  aBtn.className = (tab === 'album' ? activeCls : inactiveCls) + ' border-l border-mimo-border';
+  sBtn.className = (tab === 'shop' ? activeCls : inactiveCls) + ' border-l border-mimo-border';
+
+  nPanel.classList.toggle('hidden', tab !== 'notebook');
+  aPanel.classList.toggle('hidden', tab !== 'album');
+  sPanel.classList.toggle('hidden', tab !== 'shop');
+  catBar.classList.toggle('hidden', tab === 'notebook');
+
+  if (tab === 'notebook') {
+    renderNotebook();
   }
 }
 
@@ -304,6 +319,301 @@ function buySticker(id) {
   showToast(`「${s.label}」をお迎えしました！`);
 }
 
+/* ========================================= */
+/* 手帳コラージュ機能（ドラッグ・編集・保存） */
+/* ========================================= */
+function setNbStatus(text) {
+  const el = document.getElementById('nb-status');
+  if (el) el.textContent = text;
+}
+
+function renderNotebook() {
+  const layer = document.getElementById('notebook-items-layer');
+  const hint = document.getElementById('notebook-empty-hint');
+  if (!layer || !hint) return;
+
+  hint.classList.toggle('hidden', notebookItems.length > 0);
+  layer.innerHTML = '';
+
+  notebookItems.forEach((item, index) => {
+    const el = document.createElement('div');
+    el.className = 'nb-item' + (item.id === selectedNbId ? ' selected' : '');
+    el.dataset.id = item.id;
+    el.style.left = `${item.x}%`;
+    el.style.top = `${item.y}%`;
+    el.style.zIndex = String(10 + index);
+    el.style.transform = `translate(-50%, -50%) rotate(${item.rotation || 0}deg) scale(${item.scale || 1})`;
+
+    if (item.type === 'sticker') {
+      const s = STICKER_CATALOG.find(cat => cat.id === item.refId);
+      el.innerHTML = `<div class="w-14 h-14 rounded-full sticker-diecut flex items-center justify-center text-3xl">${s ? s.icon : '🌼'}</div>`;
+    } else if (item.type === 'stamp') {
+      const st = STAMP_CATALOG.find(cat => cat.id === item.refId) || STAMP_CATALOG[0];
+      el.innerHTML = `
+        <svg class="w-20 h-20" style="color:${st.color}; opacity:0.86;" viewBox="0 0 120 120" fill="none" stroke="currentColor">
+          <circle cx="60" cy="60" r="46" stroke-width="2.5" />
+          <circle cx="60" cy="60" r="38" stroke-width="1.2" stroke-dasharray="3 3" />
+          <line x1="16" y1="48" x2="104" y2="48" stroke-width="1.4" />
+          <line x1="16" y1="72" x2="104" y2="72" stroke-width="1.4" />
+          <text x="60" y="64" text-anchor="middle" font-size="13" font-family="Zen Kaku Gothic New, sans-serif" font-weight="700" fill="currentColor" stroke="none">${escapeHtml(st.label)}</text>
+          <text x="60" y="37" text-anchor="middle" font-size="8" font-family="DM Sans, sans-serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.08em">${escapeHtml(st.sub)}</text>
+          <text x="60" y="88" text-anchor="middle" font-size="7.5" font-family="DM Sans, sans-serif" fill="currentColor" stroke="none">${escapeHtml(item.date || getShortDate())}</text>
+        </svg>`;
+    } else if (item.type === 'text') {
+      let styleClass = 'px-2 py-1 text-sm font-bold whitespace-pre-wrap text-center max-w-[190px] leading-snug';
+      if (item.style === 'label') {
+        styleClass += ' bg-mimo-kraft/95 border border-mimo-mocha/15 shadow-sm';
+      } else if (item.style === 'memo') {
+        styleClass += ' bg-mimo-bg/95 border border-dashed border-mimo-border shadow-card px-3 py-2';
+      }
+      el.innerHTML = `<div class="${styleClass}" style="color:${item.color || '#3E332B'};">${escapeHtml(item.text)}</div>`;
+    }
+
+    el.addEventListener('pointerdown', onNbItemPointerDown);
+    layer.appendChild(el);
+  });
+
+  const bar = document.getElementById('nb-selected-bar');
+  if (bar) {
+    bar.classList.toggle('hidden', !selectedNbId || !notebookItems.some(i => i.id === selectedNbId));
+  }
+}
+
+function onNbItemPointerDown(e) {
+  e.stopPropagation();
+  const id = e.currentTarget.dataset.id;
+  selectedNbId = id;
+  const item = notebookItems.find(i => i.id === id);
+  if (!item) return;
+
+  const canvas = document.getElementById('notebook-canvas');
+  const rect = canvas.getBoundingClientRect();
+
+  dragState = {
+    id,
+    startX: e.clientX,
+    startY: e.clientY,
+    origX: item.x,
+    origY: item.y,
+    rectW: rect.width,
+    rectH: rect.height,
+    moved: false
+  };
+
+  e.currentTarget.setPointerCapture(e.pointerId);
+  renderNotebook();
+}
+
+window.addEventListener('pointermove', (e) => {
+  if (!dragState) return;
+  const item = notebookItems.find(i => i.id === dragState.id);
+  if (!item) return;
+
+  const dx = e.clientX - dragState.startX;
+  const dy = e.clientY - dragState.startY;
+  if (Math.abs(dx) > 2 || Math.abs(dy) > 2) dragState.moved = true;
+
+  let nextX = dragState.origX + (dx / dragState.rectW) * 100;
+  let nextY = dragState.origY + (dy / dragState.rectH) * 100;
+  nextX = Math.max(6, Math.min(94, nextX));
+  nextY = Math.max(6, Math.min(94, nextY));
+
+  item.x = Math.round(nextX * 10) / 10;
+  item.y = Math.round(nextY * 10) / 10;
+
+  const el = document.querySelector(`.nb-item[data-id="${item.id}"]`);
+  if (el) {
+    el.style.left = `${item.x}%`;
+    el.style.top = `${item.y}%`;
+  }
+});
+
+window.addEventListener('pointerup', () => {
+  if (!dragState) return;
+  if (dragState.moved) {
+    saveData();
+    setNbStatus('自動保存済み');
+  }
+  dragState = null;
+});
+
+function initNotebookCanvasEvents() {
+  const canvas = document.getElementById('notebook-canvas');
+  if (!canvas) return;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.target === canvas || e.target.id === 'notebook-items-layer') {
+      selectedNbId = null;
+      renderNotebook();
+    }
+  });
+}
+
+function openNbPicker(mode) {
+  const modal = document.getElementById('nb-picker-modal');
+  const title = document.getElementById('nb-picker-title');
+  const grid = document.getElementById('nb-picker-grid');
+
+  if (mode === 'sticker') {
+    title.textContent = 'シールを選んで貼る';
+    const owned = STICKER_CATALOG.filter(s => (ownedStickers[s.id] || 0) > 0);
+    if (owned.length === 0) {
+      grid.innerHTML = `<div class="col-span-3 py-6 text-center text-xs text-mimo-muted">まだシールがありません。<br />チャレンジ達成やショップで集めてね。</div>`;
+    } else {
+      grid.innerHTML = owned.map(s => `
+        <button onclick="addNotebookSticker('${s.id}')" class="border border-dashed border-mimo-border bg-mimo-bg/70 hover:bg-mimo-kraft/40 p-2.5 flex flex-col items-center gap-1.5 transition">
+          <div class="w-12 h-12 rounded-full sticker-diecut flex items-center justify-center text-2xl">${s.icon}</div>
+          <span class="text-[10px] font-bold text-mimo-mocha truncate w-full text-center">${s.label}</span>
+        </button>
+      `).join('');
+    }
+  } else {
+    title.textContent = 'スタンプを選んで押す';
+    grid.innerHTML = STAMP_CATALOG.map(st => `
+      <button onclick="addNotebookStamp('${st.id}')" class="border border-dashed border-mimo-border bg-mimo-bg/70 hover:bg-mimo-kraft/40 p-2 flex flex-col items-center gap-1 transition">
+        <svg class="w-14 h-14" style="color:${st.color};" viewBox="0 0 120 120" fill="none" stroke="currentColor">
+          <circle cx="60" cy="60" r="46" stroke-width="2.5" />
+          <circle cx="60" cy="60" r="38" stroke-width="1.2" stroke-dasharray="3 3" />
+          <text x="60" y="65" text-anchor="middle" font-size="16" font-family="Zen Kaku Gothic New, sans-serif" font-weight="700" fill="currentColor" stroke="none">${st.label}</text>
+        </svg>
+        <span class="text-[10px] font-bold text-mimo-mocha">${st.label}</span>
+      </button>
+    `).join('');
+  }
+  modal.classList.remove('hidden');
+}
+
+function closeNbPicker() {
+  document.getElementById('nb-picker-modal').classList.add('hidden');
+}
+
+function addNotebookSticker(refId) {
+  const newItem = {
+    id: 'nb_' + Date.now(),
+    type: 'sticker',
+    refId,
+    x: 50 + (Math.random() * 14 - 7),
+    y: 45 + (Math.random() * 14 - 7),
+    rotation: Math.round(Math.random() * 16 - 8),
+    scale: 1
+  };
+  notebookItems.push(newItem);
+  selectedNbId = newItem.id;
+  saveData();
+  closeNbPicker();
+  renderNotebook();
+  setNbStatus('自動保存済み');
+  showToast('シールを貼りました！動かして配置できます');
+}
+
+function addNotebookStamp(refId) {
+  const newItem = {
+    id: 'nb_' + Date.now(),
+    type: 'stamp',
+    refId,
+    date: getShortDate(),
+    x: 50 + (Math.random() * 16 - 8),
+    y: 50 + (Math.random() * 16 - 8),
+    rotation: -10 + Math.round(Math.random() * 12),
+    scale: 1
+  };
+  notebookItems.push(newItem);
+  selectedNbId = newItem.id;
+  saveData();
+  closeNbPicker();
+  renderNotebook();
+  setNbStatus('自動保存済み');
+  showToast('スタンプを押しました！');
+}
+
+function openNbTextModal() {
+  document.getElementById('input-nb-text').value = '';
+  document.getElementById('nb-text-modal').classList.remove('hidden');
+}
+function closeNbTextModal() {
+  document.getElementById('nb-text-modal').classList.add('hidden');
+}
+
+function addNotebookText(e) {
+  e.preventDefault();
+  const text = document.getElementById('input-nb-text').value.trim();
+  const color = document.getElementById('input-nb-color').value;
+  const style = document.getElementById('input-nb-style').value;
+  if (!text) return;
+
+  const newItem = {
+    id: 'nb_' + Date.now(),
+    type: 'text',
+    text,
+    color,
+    style,
+    x: 50,
+    y: 40,
+    rotation: 0,
+    scale: 1
+  };
+  notebookItems.push(newItem);
+  selectedNbId = newItem.id;
+  saveData();
+  closeNbTextModal();
+  renderNotebook();
+  setNbStatus('自動保存済み');
+  showToast('文字を貼りました！');
+}
+
+function transformSelectedItem(action) {
+  if (!selectedNbId) return;
+  const idx = notebookItems.findIndex(i => i.id === selectedNbId);
+  if (idx === -1) return;
+  const item = notebookItems[idx];
+
+  if (action === 'rotateLeft') item.rotation = (item.rotation || 0) - 8;
+  if (action === 'rotateRight') item.rotation = (item.rotation || 0) + 8;
+  if (action === 'scaleDown') item.scale = Math.max(0.6, Math.round(((item.scale || 1) - 0.15) * 100) / 100);
+  if (action === 'scaleUp') item.scale = Math.min(1.8, Math.round(((item.scale || 1) + 0.15) * 100) / 100);
+  if (action === 'front') {
+    notebookItems.splice(idx, 1);
+    notebookItems.push(item);
+  }
+  saveData();
+  renderNotebook();
+  setNbStatus('自動保存済み');
+}
+
+function deleteSelectedItem() {
+  if (!selectedNbId) return;
+  notebookItems = notebookItems.filter(i => i.id !== selectedNbId);
+  selectedNbId = null;
+  saveData();
+  renderNotebook();
+  setNbStatus('自動保存済み');
+  showToast('アイテムを外しました');
+}
+
+function saveNotebookPage() {
+  saveData();
+  setNbStatus('保存しました ✓');
+  showToast('手帳ページを保存しました！');
+}
+
+function openNotebookClearModal() {
+  document.getElementById('nb-clear-modal').classList.remove('hidden');
+}
+function closeNotebookClearModal() {
+  document.getElementById('nb-clear-modal').classList.add('hidden');
+}
+function confirmClearNotebook() {
+  notebookItems = [];
+  selectedNbId = null;
+  saveData();
+  closeNotebookClearModal();
+  renderNotebook();
+  setNbStatus('自動保存済み');
+  showToast('ページを白紙に戻しました');
+}
+
+/* ========================================= */
+/* ごほうび＆チケット機能                     */
+/* ========================================= */
 function renderRewards() {
   const listEl = document.getElementById('rewards-list');
   if (rewards.length === 0) {
@@ -391,7 +701,6 @@ function renderTickets() {
 
   container.innerHTML = list.map(t => `
     <div id="ticket-card-${t.id}" class="svg-ticket-container">
-      <!-- 左右の正円半円アーチ縁線（固定サイズ 14x26） -->
       <svg class="ticket-notch-arc left" viewBox="0 0 14 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <path d="M 1 1 A 12 12 0 0 1 1 25" stroke="${t.used ? '#B5A798' : '#C87F65'}" stroke-width="1.5" />
       </svg>
@@ -399,7 +708,6 @@ function renderTickets() {
         <path d="M 13 1 A 12 12 0 0 0 13 25" stroke="${t.used ? '#B5A798' : '#C87F65'}" stroke-width="1.5" />
       </svg>
 
-      <!-- 透過マスクされたチケット本体 -->
       <div class="ticket-body ${t.used ? 'used' : ''} relative z-10 px-5 py-4">
         <div class="border border-dashed ${t.used ? 'border-mimo-muted/40' : 'border-mimo-terracotta/55'} p-3 relative">
           <div class="flex items-center justify-between text-[9px] font-en font-bold ${t.used ? 'text-mimo-muted' : 'text-mimo-terracotta'} tracking-[0.16em] pb-1.5 border-b border-dashed border-mimo-border">
@@ -608,5 +916,7 @@ window.addEventListener('DOMContentLoaded', () => {
   renderAllChallenges();
   renderStickers();
   renderRewards();
+  initNotebookCanvasEvents();
+  setStickerSubTab('notebook');
   switchTab('home');
 });

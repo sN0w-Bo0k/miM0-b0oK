@@ -5,7 +5,8 @@ const STORAGE_KEYS = {
   STICKERS: 'mimo_v5_stickers',
   REWARDS: 'mimo_v5_rewards',
   TICKETS: 'mimo_v5_tickets',
-  MSG_INDEX: 'mimo_v5_dailyMessageIndex'
+  MSG_INDEX: 'mimo_v5_dailyMessageIndex',
+  NOTEBOOK: 'mimo_v5_notebook_items'
 };
 
 const DAILY_MESSAGES = [
@@ -34,6 +35,13 @@ const STICKER_CATALOG = [
   { id: 's_stamp', icon: '📮', label: 'あかい切手', category: '装飾', price: 20 },
   { id: 's_letter', icon: '💌', label: 'シーリング手紙', category: '装飾', price: 25 },
   { id: 's_ribbon', icon: '🎀', label: 'サテンリボン', category: '装飾', price: 15 }
+];
+
+const STAMP_CATALOG = [
+  { id: 'st_hanamaru', label: '花丸', sub: 'GOOD JOB', color: '#C87F65' },
+  { id: 'st_nice', label: 'えらい！', sub: 'WELL DONE', color: '#5E6A52' },
+  { id: 'st_rest', label: 'おやすみ', sub: 'TAKE A REST', color: '#8C7A78' },
+  { id: 'st_post', label: 'MIMO POST', sub: 'SMALL STEPS', color: '#A68966' }
 ];
 
 const DEFAULT_CHALLENGES = [
