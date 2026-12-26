@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>mimo（ミモ）― 小さな頑張りを集める手帳</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="brand-block">
+        <div class="brand-row">
+          <h1 class="brand-logo">mimo</h1>
+          <span class="brand-vol">VOL.02</span>
+        </div>
+        <p class="brand-sub">小さな頑張りを集める手帳</p>
+      </div>
+      <div class="date-block">
+        <span class="date-label">TODAY</span>
+        <time id="todayDate" class="date-value">2026.12.26 SAT</time>
+      </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main id="appMain" class="app-main">
+      <!-- ホーム -->
+      <section id="view-home" class="view active" aria-label="ホーム">
+        <article class="daily-note-card">
+          <span class="tape-strip" aria-hidden="true"></span>
+          <div class="postmark" aria-hidden="true">
+            <span>SMALL STEPS</span>
+            <strong>MIMO POST</strong>
+            <small id="postmarkMonth">2026.12</small>
+          </div>
+          <p class="daily-note-tag">DAILY NOTE</p>
+          <p id="dailyMessage" class="daily-note-text">今日は少しだけでも十分。</p>
+        </article>
+
+        <!-- 2層構造の真鍮ゼムクリップ付きポイントカード -->
+        <section class="points-card-wrap" aria-label="現在のポイント">
+          <svg class="clip-back" viewBox="0 0 28 24" aria-hidden="true">
+            <path
+              d="M6 22 V9 A8 8 0 0 1 22 9 V22"
+              fill="none"
+              stroke="#B49363"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            />
+          </svg>
+
+          <div class="points-card">
+            <div class="points-copy">
+              <span class="points-tag">TOTAL POINTS</span>
+              <p class="points-note">
+                頑張れなくてもマイナスになりません。<br />
+                小さな達成をひとつずつ。
+              </p>
+            </div>
+            <div class="points-badge">
+              <strong id="homePoints">0</strong>
+              <span>pt</span>
+            </div>
+          </div>
+
+          <svg class="clip-front" viewBox="0 0 28 56" aria-hidden="true">
+            <path
+              d="M22 4 V42 A8 8 0 0 1 6 42 V16 A4.5 4.5 0 0 1 15 16 V36"
+              fill="none"
+              stroke="#C5A572"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </section>
+
+        <section class="section-block">
+          <div class="section-head">
+            <h2 class="section-title"><span class="diamond">◆</span> 今日のチャレンジ</h2>
+            <button type="button" class="link-btn" data-nav="challenges">一覧・編集 →</button>
+          </div>
+          <div id="homeChallenges" class="challenge-list"></div>
+        </section>
+
+        <section class="section-block">
+          <div class="section-head">
+            <h2 class="section-title">最近あつめたシール</h2>
+            <button type="button" class="tag-btn" data-nav="stickers">COLLECTION</button>
+          </div>
+          <div id="recentStickers" class="recent-stickers-grid"></div>
+        </section>
+      </section>
+
+      <!-- チャレンジ -->
+      <section id="view-challenges" class="view" aria-label="チャレンジ管理">
+        <div class="view-header">
+          <div>
+            <p class="view-kicker">CHALLENGES</p>
+            <h2 class="view-title">チャレンジ</h2>
+          </div>
+          <button type="button" id="openAddChallengeBtn" class="btn-primary">+ 追加</button>
+        </div>
+        <div id="allChallenges" class="challenge-list"></div>
+      </section>
+
+      <!-- 手帳・シール（図鑑＆ショップ） -->
+      <section id="view-stickers" class="view" aria-label="手帳・シール">
+        <div class="view-header">
+          <div>
+            <p class="view-kicker">STICKER BOOK &amp; SHOP</p>
+            <h2 class="view-title">手帳・シール</h2>
+          </div>
+          <span id="stickerCountBadge" class="count-pill">0 / 15 枚</span>
+        </div>
+
+        <div class="segmented-tabs" role="tablist">
+          <button type="button" class="seg-btn active" data-sticker-tab="album" role="tab">
+            あつめた図鑑
+          </button>
+          <button type="button" class="seg-btn" data-sticker-tab="shop" role="tab">
+            シール交換ショップ
+          </button>
+        </div>
+
+        <div id="categoryFilterBar" class="category-bar"></div>
+
+        <!-- 図鑑 -->
+        <div id="stickerAlbumPanel">
+          <div id="albumGrid" class="album-grid"></div>
+        </div>
+
+        <!-- ショップ -->
+        <div id="stickerShopPanel" class="hidden">
+          <div class="shop-banner">
+            <div class="awning" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="shop-banner-body">
+              <div class="shop-copy">
+                <h3 class="shop-title">Sticker Shop</h3>
+                <p class="shop-sub">ポイントでお気に入りをお迎えしよう</p>
+              </div>
+
+              <!-- 2点吊り下げフラットOPEN看板 -->
+              <svg class="open-sign" viewBox="0 0 112 72" aria-label="OPEN">
+                <line x1="56" y1="9" x2="22" y2="30" stroke="#B8AFA3" stroke-width="2" stroke-linecap="round" />
+                <line x1="56" y1="9" x2="90" y2="30" stroke="#B8AFA3" stroke-width="2" stroke-linecap="round" />
+                <circle cx="56" cy="9" r="4.5" fill="#B8AFA3" />
+                <g transform="rotate(-2.5 56 48)">
+                  <rect x="10" y="28" width="92" height="38" rx="4" fill="#5E6A52" />
+                  <rect
+                    x="15"
+                    y="33"
+                    width="82"
+                    height="28"
+                    rx="2"
+                    fill="none"
+                    stroke="#EFEAE2"
+                    stroke-width="1.2"
+                    stroke-dasharray="4 4"
+                  />
+                  <text
+                    x="56"
+                    y="53"
+                    text-anchor="middle"
+                    fill="#FBF8F3"
+                    font-family="'DM Sans', sans-serif"
+                    font-size="16"
+                    font-weight="700"
+                    letter-spacing="3"
+                  >
+                    OPEN
+                  </text>
+                </g>
+              </svg>
+            </div>
+            <div class="shop-meta-bar">
+              <span><strong id="shopPoints">0</strong> pt 使えます</span>
+              <label class="checkbox-label">
+                <input type="checkbox" id="unownedOnlyCheckbox" />
+                <span>未所持のみ表示</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="shopGrid" class="shop-grid"></div>
+        </div>
+      </section>
+
+      <!-- ごほうび -->
+      <section id="view-rewards" class="view" aria-label="ごほうび">
+        <div class="view-header">
+          <div>
+            <p class="view-kicker">REWARDS &amp; TICKETS</p>
+            <h2 class="view-title">ごほうび</h2>
+          </div>
+          <button type="button" id="openAddRewardBtn" class="btn-primary">+ 登録</button>
+        </div>
+
+        <div class="points-card compact">
+          <div class="points-copy">
+            <span class="points-tag">AVAILABLE POINTS</span>
+            <p class="points-note">交換するとごほうびチケットが届きます</p>
+          </div>
+          <div class="points-badge">
+            <strong id="rewardPoints">0</strong>
+            <span>pt</span>
+          </div>
+        </div>
+
+        <section class="section-block">
+          <h3 class="section-title"><span class="diamond">◆</span> ごほうびリスト（交換する）</h3>
+          <div id="rewardList" class="reward-list"></div>
+        </section>
+
+        <section class="section-block">
+          <div class="section-head">
+            <h3 class="section-title">チケットホルダー</h3>
+            <span id="unusedTicketCount" class="accent-note">未使用 0枚</span>
+          </div>
+
+          <div class="segmented-tabs" role="tablist">
+            <button type="button" class="seg-btn active" data-ticket-tab="unused" role="tab">未使用</button>
+            <button type="button" class="seg-btn" data-ticket-tab="used" role="tab">使用済み</button>
+          </div>
+
+          <div id="ticketList" class="ticket-list"></div>
+        </section>
+      </section>
+    </main>
+
+    <!-- 下部固定ナビゲーション -->
+    <nav class="bottom-nav" aria-label="メインメニュー">
+      <button type="button" class="nav-item active" data-nav="home">
+        <span class="nav-icon" aria-hidden="true">⌂</span>
+        <span>ホーム</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="challenges">
+        <span class="nav-icon" aria-hidden="true">◎</span>
+        <span>チャレンジ</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="stickers">
+        <span class="nav-icon" aria-hidden="true">📖</span>
+        <span>手帳・シール</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="rewards">
+        <span class="nav-icon" aria-hidden="true">🎟</span>
+        <span>ごほうび</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- チャレンジ追加・編集モーダル -->
+  <div id="challengeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 id="challengeModalTitle" class="modal-title">チャレンジを追加</h3>
+      <form id="challengeForm" class="form-stack">
+        <input type="hidden" id="challengeIdInput" />
+        <label class="field">
+          <span>タイトル</span>
+          <input type="text" id="challengeTitleInput" required placeholder="例：深呼吸を3回する" />
+        </label>
+        <label class="field">
+          <span>ひとことメモ</span>
+          <input type="text" id="challengeNoteInput" placeholder="例：できたら花丸" />
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>頻度</span>
+            <select id="challengeFreqInput">
+              <option value="毎日">毎日</option>
+              <option value="週に数回">週に数回</option>
+              <option value="不定期">不定期</option>
+              <option value="一度だけ">一度だけ</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>ポイント</span>
+            <input type="number" id="challengePointsInput" min="1" max="200" value="10" required />
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-close-modal="challengeModal">キャンセル</button>
+          <button type="submit" class="btn-primary">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ごほうび追加モーダル -->
+  <div id="rewardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 class="modal-title">ごほうびを登録</h3>
+      <form id="rewardForm" class="form-stack">
+        <label class="field">
+          <span>ごほうびの内容</span>
+          <input type="text" id="rewardTitleInput" required placeholder="例：お気に入りの紅茶を淹れる" />
+        </label>
+        <label class="field">
+          <span>メモ</span>
+          <input type="text" id="rewardNoteInput" placeholder="例：休日の午後に" />
+        </label>
+        <label class="field">
+          <span>必要ポイント</span>
+          <input type="number" id="rewardCostInput" min="5" max="1000" value="25" required />
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-close-modal="rewardModal">キャンセル</button>
+          <button type="submit" class="btn-primary">登録する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- シール獲得演出モーダル -->
+  <div id="stickerRewardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card center">
+      <p class="modal-kicker">NEW STICKER</p>
+      <div id="rewardStickerPreview" class="reward-sticker-circle"></div>
+      <h3 id="rewardStickerName" class="modal-title"></h3>
+      <p id="rewardStickerMessage" class="modal-sub"></p>
+      <button type="button" class="btn-primary full-width" data-close-modal="stickerRewardModal">うれしい！</button>
+    </div>
+  </div>
+
+  <!-- チケット発行演出モーダル（正円透過＋SVG縁線） -->
+  <div id="ticketIssuedModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card transparent-stage">
+      <p class="issued-kicker">TICKET ISSUED!</p>
+      <div class="ticket-surface is-issued">
+        <svg class="ticket-arc left" viewBox="0 0 14 26" aria-hidden="true">
+          <path d="M 0 1 A 12 12 0 0 1 0 25" fill="none" stroke="#C87F65" stroke-width="2" />
+        </svg>
+        <svg class="ticket-arc right" viewBox="0 0 14 26" aria-hidden="true">
+          <path d="M 14 1 A 12 12 0 0 0 14 25" fill="none" stroke="#C87F65" stroke-width="2" />
+        </svg>
+        <div class="ticket-inner">
+          <div class="ticket-top">
+            <span>ADMIT ONE</span>
+            <span id="issuedTicketNo">NO. 0001</span>
+          </div>
+          <p class="ticket-brand">MIMO REWARD TICKET</p>
+          <h3 id="issuedTicketTitle" class="ticket-title"></h3>
+          <div class="ticket-bottom">
+            <span id="issuedTicketDate">発行日: 2026.12.26</span>
+            <span>VALID</span>
+          </div>
+        </div>
+      </div>
+      <p class="issued-note">
+        「チケットホルダー」に保管されました。<br />
+        ごほうびを楽しみたい時に「使用する」を押してね。
+      </p>
+      <button type="button" class="btn-secondary full-width" data-close-modal="ticketIssuedModal">
+        たいせつにしまっておく
+      </button>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
