@@ -1,442 +1,612 @@
-const CATEGORIES = ["すべて", "植物・花", "動物", "カフェ・食べ物", "装飾"];
+let points = 25;
+let challenges = [];
+let completedLog = {};
+let ownedStickers = { s_daisy: 1, s_coffee: 1, s_olive: 1 };
+let rewards = [];
+let tickets = [];
+let challengeFilter = 'active';
+let stickerSubTab = 'album';
+let stickerCat = 'すべて';
+let ticketTab = 'unused';
+let deleteTargetId = null;
 
-let state = mimoStorage.load();
-let activeNav = "home";
-let activeStickerTab = "album";
-let activeCategory = "すべて";
-let activeTicketTab = "unused";
-
-function formatToday() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  const d = String(now.getDate()).padStart(2, "0");
-  const days = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
-  return {
-    full: `${y}.${m}.${d} ${days[now.getDay()]}`,
-    ym: `${y}.${m}`,
-    ymd: `${y}.${m}.${d}`,
-    dayIndex: now.getDate(),
-  };
+function getTodayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-function showToast(msg) {
-  const el = document.getElementById("toast");
-  el.textContent = msg;
-  el.classList.remove("hidden");
-  clearTimeout(showToast._timer);
-  showToast._timer = setTimeout(() => el.classList.add("hidden"), 2200);
+function getShortDate() {
+  const d = new Date();
+  return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
 }
 
-function renderStickerVisual(sticker) {
-  if (sticker.image) {
-    return `<img src="images/${sticker.image}" alt="${sticker.name}" style="width:100%;height:100%;object-fit:contain;" />`;
+function loadData() {
+  try {
+    const p = localStorage.getItem(STORAGE_KEYS.POINTS);
+    points = p !== null ? parseInt(p, 10) : 25;
+    challenges = JSON.parse(localStorage.getItem(STORAGE_KEYS.CHALLENGES)) || [...DEFAULT_CHALLENGES];
+    completedLog = JSON.parse(localStorage.getItem(STORAGE_KEYS.COMPLETED)) || {};
+    ownedStickers = JSON.parse(localStorage.getItem(STORAGE_KEYS.STICKERS)) || { s_daisy: 1, s_coffee: 1, s_olive: 1 };
+    rewards = JSON.parse(localStorage.getItem(STORAGE_KEYS.REWARDS)) || [...DEFAULT_REWARDS];
+    tickets = JSON.parse(localStorage.getItem(STORAGE_KEYS.TICKETS)) || [];
+  } catch (e) {
+    console.error('loadData error:', e);
   }
-  return sticker.emoji;
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEYS.POINTS, String(points));
+    localStorage.setItem(STORAGE_KEYS.CHALLENGES, JSON.stringify(challenges));
+    localStorage.setItem(STORAGE_KEYS.COMPLETED, JSON.stringify(completedLog));
+    localStorage.setItem(STORAGE_KEYS.STICKERS, JSON.stringify(ownedStickers));
+    localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(rewards));
+    localStorage.setItem(STORAGE_KEYS.TICKETS, JSON.stringify(tickets));
+  } catch (e) {
+    console.error('saveData error:', e);
+  }
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  document.getElementById('toast-message').textContent = msg;
+  el.classList.remove('hidden', 'animate-toast');
+  void el.offsetWidth;
+  el.classList.add('animate-toast');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 2500);
 }
 
 function renderHeader() {
-  const today = formatToday();
-  document.getElementById("todayDate").textContent = today.full;
-  document.getElementById("postmarkMonth").textContent = today.ym;
-  document.getElementById("dailyMessage").textContent =
-    DAILY_MESSAGES[today.dayIndex % DAILY_MESSAGES.length];
+  const now = new Date();
+  const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+  document.getElementById('header-date').textContent =
+    `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')} ${days[now.getDay()]}`;
+
+  const msgIndex = (now.getFullYear() + now.getMonth() + now.getDate()) % DAILY_MESSAGES.length;
+  localStorage.setItem(STORAGE_KEYS.MSG_INDEX, String(msgIndex));
+  document.getElementById('daily-message').textContent = DAILY_MESSAGES[msgIndex];
 }
 
 function renderPoints() {
-  document.getElementById("homePoints").textContent = state.points;
-  document.getElementById("shopPoints").textContent = state.points;
-  document.getElementById("rewardPoints").textContent = state.points;
+  document.getElementById('home-points').textContent = points;
+  document.getElementById('shop-points').textContent = points;
+  document.getElementById('rewards-points').textContent = points;
 }
 
-function renderChallenges() {
-  const homeList = document.getElementById("homeChallenges");
-  const allList = document.getElementById("allChallenges");
-
-  const activeChallenges = state.challenges.filter((c) => !c.paused);
-  homeList.innerHTML = activeChallenges.length
-    ? activeChallenges.map((c) => challengeCardHTML(c, true)).join("")
-    : `<p class="reward-meta">表示中のチャレンジはありません。</p>`;
-
-  allList.innerHTML = state.challenges.length
-    ? state.challenges.map((c) => challengeCardHTML(c, false)).join("")
-    : `<p class="reward-meta">右上の「+ 追加」から登録できます。</p>`;
+function getCompletedToday() {
+  return completedLog[getTodayKey()] || [];
 }
 
-function challengeCardHTML(item, compact) {
-  const isDone = state.completedToday.includes(item.id);
-  return `
-    <article class="challenge-card ${item.paused ? "paused" : ""}">
-      <div>
-        <h3 class="challenge-title">${item.title}</h3>
-        <div class="challenge-meta">
-          <span class="freq-chip">${item.freq}</span>
-          <span>+${item.points} pt</span>
-          ${item.note ? `<span>・${item.note}</span>` : ""}
+function completeChallenge(id) {
+  const key = getTodayKey();
+  if (!completedLog[key]) completedLog[key] = [];
+  if (completedLog[key].includes(id)) return;
+
+  const target = challenges.find(c => c.id === id);
+  if (!target) return;
+
+  completedLog[key].push(id);
+  points += target.points;
+
+  const unowned = STICKER_CATALOG.filter(s => !(ownedStickers[s.id] > 0));
+  let awarded = null;
+  if (unowned.length > 0 && Math.random() < 0.75) {
+    awarded = unowned[Math.floor(Math.random() * unowned.length)];
+    ownedStickers[awarded.id] = 1;
+  }
+
+  saveData();
+  renderPoints();
+  renderHomeChallenges();
+  renderStickers();
+  renderRewards();
+
+  if (awarded) {
+    showToast(`花丸！+${target.points} pt 獲得しました`);
+    setTimeout(() => openStickerAwardModal(awarded), 380);
+  } else {
+    showToast(`花丸！+${target.points} pt 獲得しました`);
+  }
+}
+
+function openStickerAwardModal(sticker) {
+  document.getElementById('awarded-sticker-icon').textContent = sticker.icon;
+  document.getElementById('awarded-sticker-name').textContent = sticker.label;
+  document.getElementById('sticker-award-modal').classList.remove('hidden');
+}
+function closeStickerAwardModal() {
+  document.getElementById('sticker-award-modal').classList.add('hidden');
+}
+
+function renderHomeChallenges() {
+  const container = document.getElementById('home-challenge-list');
+  const active = challenges.filter(c => !c.paused);
+  const doneIds = getCompletedToday();
+
+  if (active.length === 0) {
+    container.innerHTML = `<div class="bg-mimo-card border border-dashed border-mimo-border p-4 text-center text-xs text-mimo-muted">まだチャレンジがありません。「チャレンジ」から追加できます。</div>`;
+    return;
+  }
+
+  container.innerHTML = active.map(c => {
+    const isDone = doneIds.includes(c.id);
+    return `
+      <div class="bg-mimo-card border ${isDone ? 'border-mimo-olive/50 bg-mimo-oliveLight/40' : 'border-mimo-border'} shadow-card px-4 py-3 flex items-center justify-between gap-3 transition">
+        <div class="min-w-0">
+          <p class="text-sm font-bold ${isDone ? 'text-mimo-muted line-through decoration-mimo-olive' : 'text-mimo-mocha'} truncate">${escapeHtml(c.title)}</p>
+          <div class="flex items-center gap-2 mt-1.5 flex-wrap">
+            <span class="kraft-tag text-[9px] font-bold px-2 py-0.5">${c.frequency}</span>
+            <span class="font-en text-[11px] font-bold text-mimo-olive">+${c.points} pt</span>
+            ${c.note ? `<span class="text-[10px] text-mimo-muted truncate">・${escapeHtml(c.note)}</span>` : ''}
+          </div>
         </div>
-      </div>
-      <div class="challenge-actions">
-        <button type="button" class="btn-done ${isDone ? "done" : ""}" data-complete-id="${item.id}">
-          ${isDone ? "達成済 ✓" : "できた！"}
+        <button onclick="completeChallenge('${c.id}')" ${isDone ? 'disabled' : ''} class="shrink-0 min-w-[76px] px-3 py-2 text-xs font-bold border transition ${isDone ? 'bg-mimo-olive text-mimo-card border-mimo-olive animate-stamp' : 'bg-mimo-card text-mimo-mocha border-mimo-mocha hover:bg-mimo-mocha hover:text-mimo-card active:scale-95'}">
+          ${isDone ? 'できた ✓' : 'できた！'}
         </button>
-        ${
-          compact
-            ? ""
-            : `
-          <button type="button" class="btn-mini" data-toggle-pause="${item.id}">${item.paused ? "再開" : "休止"}</button>
-          <button type="button" class="btn-mini" data-edit-challenge="${item.id}">編集</button>
-          <button type="button" class="btn-mini" data-delete-challenge="${item.id}">削除</button>
-        `
-        }
+      </div>`;
+  }).join('');
+}
+
+function renderAllChallenges() {
+  const container = document.getElementById('all-challenge-list');
+  const list = challenges.filter(c => challengeFilter === 'paused' ? c.paused : !c.paused);
+
+  if (list.length === 0) {
+    container.innerHTML = `<div class="bg-mimo-card border border-dashed border-mimo-border p-5 text-center text-xs text-mimo-muted">${challengeFilter === 'paused' ? 'お休み中のチャレンジはありません。' : '取り組み中のチャレンジはありません。'}</div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(c => `
+    <div class="bg-mimo-card border border-mimo-border shadow-card p-4 space-y-3">
+      <div>
+        <p class="text-sm font-bold text-mimo-mocha">${escapeHtml(c.title)}</p>
+        <div class="flex items-center gap-2 mt-1.5 flex-wrap">
+          <span class="kraft-tag text-[9px] font-bold px-2 py-0.5">${c.frequency}</span>
+          <span class="font-en text-[11px] font-bold text-mimo-olive">+${c.points} pt</span>
+          ${c.paused ? '<span class="bg-mimo-mauveLight text-mimo-mauve text-[10px] font-bold px-2 py-0.5">お休み中</span>' : ''}
+        </div>
+        ${c.note ? `<p class="text-[11px] text-mimo-muted mt-1.5">${escapeHtml(c.note)}</p>` : ''}
       </div>
-    </article>
-  `;
+      <div class="flex justify-end gap-2 pt-2 border-t border-dashed border-mimo-border">
+        <button onclick="togglePause('${c.id}')" class="text-[11px] font-bold px-3 py-1.5 border border-mimo-border text-mimo-muted bg-mimo-bg">${c.paused ? '再開する' : 'お休み'}</button>
+        <button onclick="openChallengeModal('${c.id}')" class="text-[11px] font-bold px-3 py-1.5 border border-mimo-olive/50 text-mimo-olive bg-mimo-oliveLight">編集</button>
+        <button onclick="openDeleteModal('${c.id}')" class="text-[11px] font-bold px-3 py-1.5 border border-mimo-terracotta/50 text-mimo-terracotta bg-mimo-terracottaLight">削除</button>
+      </div>
+    </div>`).join('');
 }
 
 function renderStickers() {
-  document.getElementById("stickerCountBadge").textContent =
-    `${state.ownedStickers.length} / ${STICKER_CATALOG.length} 枚`;
+  const ownedList = STICKER_CATALOG.filter(s => (ownedStickers[s.id] || 0) > 0);
+  document.getElementById('sticker-owned-count').textContent = ownedList.length;
+  document.getElementById('sticker-total-count').textContent = STICKER_CATALOG.length;
 
-  const recentWrap = document.getElementById("recentStickers");
-  const recentItems = state.recentStickers
-    .map((id) => STICKER_CATALOG.find((s) => s.id === id))
-    .filter(Boolean)
-    .slice(0, 3);
+  const preview = ownedList.slice(0, 4);
+  while (preview.length < 4) preview.push(null);
+  document.getElementById('home-sticker-preview').innerHTML = preview.map(s => s ? `
+    <div class="bg-mimo-card border border-dashed border-mimo-border shadow-card py-2.5 px-1 flex flex-col items-center justify-center gap-1">
+      <div class="w-10 h-10 rounded-full sticker-diecut flex items-center justify-center text-xl">${s.icon}</div>
+      <span class="text-[9px] font-bold text-mimo-muted truncate w-full text-center mt-0.5">${s.label}</span>
+    </div>` : `
+    <div class="bg-mimo-card/60 border border-dashed border-mimo-border py-2.5 px-1 flex flex-col items-center justify-center gap-1 opacity-50">
+      <div class="w-10 h-10 rounded-full border border-dashed border-mimo-border flex items-center justify-center text-xs text-mimo-muted">＋</div>
+      <span class="text-[9px] text-mimo-muted mt-0.5">空き枠</span>
+    </div>`).join('');
 
-  recentWrap.innerHTML = recentItems.length
-    ? recentItems
-        .map(
-          (s) => `
-        <div class="mini-sticker-card">
-          <div class="mini-sticker-art">${renderStickerVisual(s)}</div>
-          <p class="mini-sticker-name">${s.name}</p>
+  document.getElementById('sticker-category-bar').innerHTML = STICKER_CATEGORIES.map(cat => `
+    <button onclick="setStickerCategory('${cat}')" class="shrink-0 text-[10px] font-bold px-3 py-1.5 border transition ${stickerCat === cat ? 'bg-mimo-mocha text-mimo-card border-mimo-mocha' : 'bg-mimo-card text-mimo-muted border-mimo-border'}">
+      ${cat}
+    </button>`).join('');
+
+  const byCat = stickerCat === 'すべて'
+    ? STICKER_CATALOG
+    : STICKER_CATALOG.filter(s => s.category === stickerCat);
+
+  document.getElementById('album-grid').innerHTML = byCat.map(s => {
+    const owned = (ownedStickers[s.id] || 0) > 0;
+    return `
+      <div class="border border-dashed ${owned ? 'border-mimo-border bg-mimo-bg/65' : 'border-mimo-border/60 bg-mimo-bg/30 opacity-55'} p-2.5 flex flex-col items-center justify-center gap-1.5">
+        <div class="w-12 h-12 rounded-full ${owned ? 'sticker-diecut' : 'bg-mimo-kraft/40 border border-dashed border-mimo-border'} flex items-center justify-center text-2xl">
+          ${owned ? s.icon : '<span class="text-xs text-mimo-muted">?</span>'}
         </div>
-      `
-        )
-        .join("")
-    : `<p class="reward-meta">チャレンジを達成するとシールが集まります。</p>`;
+        <span class="text-[10px] font-bold ${owned ? 'text-mimo-mocha' : 'text-mimo-muted'} truncate w-full text-center">${owned ? s.label : '未獲得'}</span>
+        <span class="text-[8px] px-1.5 py-0.5 bg-mimo-mauveLight text-mimo-mauve font-bold">${s.category}</span>
+      </div>`;
+  }).join('');
 
-  document.getElementById("categoryFilterBar").innerHTML = CATEGORIES.map(
-    (cat) => `
-      <button type="button" class="cat-btn ${activeCategory === cat ? "active" : ""}" data-category="${cat}">
-        ${cat}
-      </button>
-    `
-  ).join("");
+  const unownedOnly = document.getElementById('shop-unowned-only').checked;
+  const shopItems = unownedOnly ? byCat.filter(s => !(ownedStickers[s.id] > 0)) : byCat;
+  const shopGrid = document.getElementById('shop-grid');
 
-  const filtered =
-    activeCategory === "すべて"
-      ? STICKER_CATALOG
-      : STICKER_CATALOG.filter((s) => s.category === activeCategory);
+  if (shopItems.length === 0) {
+    shopGrid.innerHTML = `<div class="col-span-2 bg-mimo-card border border-dashed border-mimo-border p-6 text-center text-xs text-mimo-muted">このカテゴリのシールは<br />すべてお迎え済みです！花丸です。</div>`;
+    return;
+  }
 
-  document.getElementById("albumGrid").innerHTML = filtered
-    .map((s) => {
-      const owned = state.ownedStickers.includes(s.id);
-      return `
-        <div class="album-card ${owned ? "" : "locked"}">
-          <div class="album-art">${owned ? renderStickerVisual(s) : "？"}</div>
-          <p class="album-name">${owned ? s.name : "未獲得"}</p>
-          <span class="album-cat">${s.category}</span>
+  shopGrid.innerHTML = shopItems.map(s => {
+    const isOwned = (ownedStickers[s.id] || 0) > 0;
+    const canBuy = !isOwned && points >= s.price;
+    return `
+      <div class="bg-mimo-card border border-mimo-border shadow-card p-3 flex flex-col items-center gap-2 relative overflow-hidden">
+        <div class="self-start mb-0.5">
+          <span class="price-tag">${s.price} pt</span>
         </div>
-      `;
-    })
-    .join("");
 
-  const unownedOnly = document.getElementById("unownedOnlyCheckbox").checked;
-  const shopItems = unownedOnly
-    ? filtered.filter((s) => !state.ownedStickers.includes(s.id))
-    : filtered;
+        <div class="w-14 h-14 rounded-full ${isOwned ? 'bg-mimo-bg opacity-65' : 'sticker-diecut'} flex items-center justify-center text-3xl relative">
+          ${s.icon}
+        </div>
 
-  document.getElementById("shopGrid").innerHTML = shopItems.length
-    ? shopItems
-        .map((s) => {
-          const owned = state.ownedStickers.includes(s.id);
-          const canBuy = !owned && state.points >= s.price;
-          const shortage = Math.max(0, s.price - state.points);
-          return `
-            <article class="shop-card">
-              <span class="price-tag">${s.price} pt</span>
-              <div class="shop-art-wrap">
-                ${renderStickerVisual(s)}
-                ${owned ? `<div class="sold-stamp">SOLD OUT<br />お迎え済み</div>` : ""}
-              </div>
-              <h4 class="shop-name">${s.name}</h4>
-              <p class="shop-cat">${s.category}</p>
-              <button type="button" class="btn-buy" data-buy-sticker="${s.id}" ${canBuy ? "" : "disabled"}>
-                ${owned ? "お迎え済み" : canBuy ? "お迎えする" : `あと${shortage}pt`}
-              </button>
-            </article>
-          `;
-        })
-        .join("")
-    : `<p class="reward-meta">表示できるシールがありません。</p>`;
-
-  const isAlbum = activeStickerTab === "album";
-  document.getElementById("stickerAlbumPanel").classList.toggle("hidden", !isAlbum);
-  document.getElementById("stickerShopPanel").classList.toggle("hidden", isAlbum);
-}
-
-function renderRewardsAndTickets() {
-  document.getElementById("rewardList").innerHTML = state.rewards
-    .map((r) => {
-      const canRedeem = state.points >= r.cost;
-      const shortage = Math.max(0, r.cost - state.points);
-      return `
-        <article class="reward-card">
-          <div>
-            <h4 class="reward-title">${r.title}</h4>
-            <div class="reward-meta">${r.cost} pt${r.note ? ` ・ ${r.note}` : ""}</div>
-          </div>
-          <div class="challenge-actions">
-            <button type="button" class="btn-mini" data-delete-reward="${r.id}">削除</button>
-            <button type="button" class="btn-buy" style="width:auto;padding:8px 12px;" data-redeem-reward="${r.id}" ${canRedeem ? "" : "disabled"}>
-              ${canRedeem ? "交換する" : `あと${shortage}pt`}
-            </button>
-          </div>
-        </article>
-      `;
-    })
-    .join("");
-
-  const unused = state.tickets.filter((t) => !t.used);
-  const used = state.tickets.filter((t) => t.used);
-  document.getElementById("unusedTicketCount").textContent = `未使用 ${unused.length}枚`;
-
-  const targets = activeTicketTab === "unused" ? unused : used;
-  document.getElementById("ticketList").innerHTML = targets.length
-    ? targets
-        .map((t) => {
-          const stroke = t.used ? "#B5A798" : "#C87F65";
-          return `
-            <div class="ticket-surface ${t.used ? "is-used" : ""}">
-              <svg class="ticket-arc left" viewBox="0 0 14 26" aria-hidden="true">
-                <path d="M 0 1 A 12 12 0 0 1 0 25" fill="none" stroke="${stroke}" stroke-width="2" />
-              </svg>
-              <svg class="ticket-arc right" viewBox="0 0 14 26" aria-hidden="true">
-                <path d="M 14 1 A 12 12 0 0 0 14 25" fill="none" stroke="${stroke}" stroke-width="2" />
-              </svg>
-              <div class="ticket-inner">
-                <div class="ticket-top">
-                  <span>ADMIT ONE</span>
-                  <span>${t.no}</span>
-                </div>
-                <p class="ticket-brand">MIMO REWARD TICKET</p>
-                <div class="ticket-row">
-                  <h4 class="ticket-title">${t.title}</h4>
-                  ${
-                    t.used
-                      ? `<span class="used-stamp">USED<br />使用済み</span>`
-                      : `<button type="button" class="btn-use-ticket" data-use-ticket="${t.id}">使用する</button>`
-                  }
-                </div>
-                <div class="ticket-bottom">
-                  <span>発行日: ${t.issuedDate}</span>
-                  <span>${t.used ? `使用: ${t.usedDate}` : "VALID"}</span>
-                </div>
-              </div>
+        ${isOwned ? `
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div class="border-2 border-mimo-terracotta/70 text-mimo-terracotta/85 bg-mimo-card/85 px-2.5 py-0.5 -rotate-12 text-center shadow-sm">
+              <p class="font-en text-[8px] font-bold tracking-[0.14em] leading-none">SOLD OUT</p>
+              <p class="text-[9px] font-bold leading-tight">お迎え済み</p>
             </div>
-          `;
-        })
-        .join("")
-    : `<p class="reward-meta">${activeTicketTab === "unused" ? "未使用のチケットはありません。" : "使用済みのチケットはありません。"}</p>`;
+          </div>
+        ` : ''}
+
+        <div class="text-center w-full">
+          <p class="text-xs font-bold text-mimo-mocha truncate">${s.label}</p>
+          <p class="text-[9px] text-mimo-muted">${s.category}</p>
+        </div>
+
+        <button
+          onclick="buySticker('${s.id}')"
+          ${canBuy ? '' : 'disabled'}
+          class="w-full py-1.5 text-[11px] font-bold border transition ${
+            isOwned
+              ? 'bg-mimo-bg text-mimo-muted border-mimo-border/70 opacity-60'
+              : canBuy
+                ? 'bg-mimo-mocha text-mimo-card border-mimo-mocha hover:bg-mimo-olive active:scale-95'
+                : 'bg-mimo-bg text-mimo-muted border-mimo-border opacity-70'
+          }"
+        >
+          ${isOwned ? 'お迎え済み' : canBuy ? '交換する' : 'あと' + (s.price - points) + 'pt'}
+        </button>
+      </div>`;
+  }).join('');
 }
 
-function renderAll() {
+function setStickerSubTab(tab) {
+  stickerSubTab = tab;
+  const aBtn = document.getElementById('subtab-album');
+  const sBtn = document.getElementById('subtab-shop');
+  const aPanel = document.getElementById('panel-album');
+  const sPanel = document.getElementById('panel-shop');
+  if (tab === 'album') {
+    aBtn.className = 'py-2 text-xs font-bold transition bg-mimo-mocha text-mimo-card';
+    sBtn.className = 'py-2 text-xs font-bold transition text-mimo-muted';
+    aPanel.classList.remove('hidden');
+    sPanel.classList.add('hidden');
+  } else {
+    sBtn.className = 'py-2 text-xs font-bold transition bg-mimo-mocha text-mimo-card';
+    aBtn.className = 'py-2 text-xs font-bold transition text-mimo-muted';
+    sPanel.classList.remove('hidden');
+    aPanel.classList.add('hidden');
+  }
+}
+
+function setStickerCategory(cat) {
+  stickerCat = cat;
+  renderStickers();
+}
+
+function buySticker(id) {
+  const s = STICKER_CATALOG.find(item => item.id === id);
+  if (!s || ownedStickers[id] > 0 || points < s.price) return;
+  points -= s.price;
+  ownedStickers[id] = 1;
+  saveData();
+  renderPoints();
+  renderStickers();
+  renderRewards();
+  showToast(`「${s.label}」をお迎えしました！`);
+}
+
+function renderRewards() {
+  const listEl = document.getElementById('rewards-list');
+  if (rewards.length === 0) {
+    listEl.innerHTML = `<div class="bg-mimo-card border border-dashed border-mimo-border p-4 text-center text-xs text-mimo-muted">まだごほうびがありません。「＋登録」から追加できます。</div>`;
+  } else {
+    listEl.innerHTML = rewards.map(r => {
+      const canRedeem = points >= r.cost;
+      return `
+        <div class="bg-mimo-card border border-mimo-border shadow-card p-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-mimo-mocha truncate">${escapeHtml(r.title)}</p>
+            <div class="flex items-center gap-2 mt-1 flex-wrap">
+              <span class="font-en text-[11px] font-bold text-mimo-olive">${r.cost} pt</span>
+              ${r.note ? `<span class="text-[10px] text-mimo-muted truncate">・${escapeHtml(r.note)}</span>` : ''}
+              <button onclick="deleteReward('${r.id}')" class="text-[10px] text-mimo-muted underline">削除</button>
+            </div>
+          </div>
+          <button onclick="redeemReward('${r.id}')" ${canRedeem ? '' : 'disabled'} class="shrink-0 px-3.5 py-2 text-xs font-bold border transition ${canRedeem ? 'bg-mimo-terracotta text-mimo-card border-mimo-terracotta hover:opacity-90 active:scale-95' : 'bg-mimo-bg text-mimo-muted border-mimo-border opacity-60'}">
+            ${canRedeem ? 'チケット交換' : 'あと' + (r.cost - points) + 'pt'}
+          </button>
+        </div>`;
+    }).join('');
+  }
+  renderTickets();
+}
+
+function redeemReward(id) {
+  const r = rewards.find(item => item.id === id);
+  if (!r || points < r.cost) return;
+
+  points -= r.cost;
+  const serialNum = String(tickets.length + 1).padStart(4, '0');
+  const newTicket = {
+    id: 't_' + Date.now(),
+    serial: serialNum,
+    title: r.title,
+    cost: r.cost,
+    issuedAt: getShortDate(),
+    usedAt: null,
+    used: false
+  };
+  tickets.unshift(newTicket);
+
+  saveData();
+  renderPoints();
+  renderStickers();
+  renderRewards();
+
+  document.getElementById('issued-ticket-serial').textContent = `NO. ${newTicket.serial}`;
+  document.getElementById('issued-ticket-title').textContent = newTicket.title;
+  document.getElementById('issued-ticket-date').textContent = newTicket.issuedAt;
+  document.getElementById('ticket-issue-modal').classList.remove('hidden');
+}
+
+function closeTicketIssueModal() {
+  document.getElementById('ticket-issue-modal').classList.add('hidden');
+  setTicketTab('unused');
+}
+
+function setTicketTab(tab) {
+  ticketTab = tab;
+  const uBtn = document.getElementById('ticket-tab-unused');
+  const dBtn = document.getElementById('ticket-tab-used');
+  if (tab === 'unused') {
+    uBtn.className = 'py-1.5 text-xs font-bold transition bg-mimo-mocha text-mimo-card';
+    dBtn.className = 'py-1.5 text-xs font-bold transition text-mimo-muted';
+  } else {
+    dBtn.className = 'py-1.5 text-xs font-bold transition bg-mimo-mocha text-mimo-card';
+    uBtn.className = 'py-1.5 text-xs font-bold transition text-mimo-muted';
+  }
+  renderTickets();
+}
+
+function renderTickets() {
+  const unusedCount = tickets.filter(t => !t.used).length;
+  document.getElementById('unused-ticket-count').textContent = unusedCount;
+
+  const list = tickets.filter(t => ticketTab === 'unused' ? !t.used : t.used);
+  const container = document.getElementById('ticket-holder-list');
+
+  if (list.length === 0) {
+    container.innerHTML = `<div class="bg-mimo-card/70 border border-dashed border-mimo-border p-5 text-center text-xs text-mimo-muted">${ticketTab === 'unused' ? '未使用のチケットはありません。<br />ポイントが貯まったらごほうびと交換してみてね。' : 'まだ使用済みのチケットはありません。'}</div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(t => `
+    <div id="ticket-card-${t.id}" class="svg-ticket-container">
+      <!-- 左右の正円半円アーチ縁線（固定サイズ 14x26） -->
+      <svg class="ticket-notch-arc left" viewBox="0 0 14 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M 1 1 A 12 12 0 0 1 1 25" stroke="${t.used ? '#B5A798' : '#C87F65'}" stroke-width="1.5" />
+      </svg>
+      <svg class="ticket-notch-arc right" viewBox="0 0 14 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M 13 1 A 12 12 0 0 0 13 25" stroke="${t.used ? '#B5A798' : '#C87F65'}" stroke-width="1.5" />
+      </svg>
+
+      <!-- 透過マスクされたチケット本体 -->
+      <div class="ticket-body ${t.used ? 'used' : ''} relative z-10 px-5 py-4">
+        <div class="border border-dashed ${t.used ? 'border-mimo-muted/40' : 'border-mimo-terracotta/55'} p-3 relative">
+          <div class="flex items-center justify-between text-[9px] font-en font-bold ${t.used ? 'text-mimo-muted' : 'text-mimo-terracotta'} tracking-[0.16em] pb-1.5 border-b border-dashed border-mimo-border">
+            <span>ADMIT ONE</span>
+            <span>NO. ${t.serial}</span>
+          </div>
+
+          <div class="py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-serif italic text-[10px] tracking-[0.12em] text-mimo-olive uppercase">Mimo Reward Ticket</p>
+              <p class="text-sm font-bold ${t.used ? 'text-mimo-muted' : 'text-mimo-mocha'} mt-0.5 truncate">${escapeHtml(t.title)}</p>
+              <p class="font-en text-[10px] text-mimo-muted mt-1">
+                発行: ${t.issuedAt}${t.usedAt ? ` / 使用: ${t.usedAt}` : ''}
+              </p>
+            </div>
+
+            ${!t.used ? `
+              <button onclick="useTicket('${t.id}')" class="shrink-0 bg-mimo-olive text-mimo-card text-[11px] font-bold px-3 py-2 shadow-card hover:opacity-90 active:scale-95 transition">
+                使用する
+              </button>
+            ` : ''}
+          </div>
+
+          ${t.used ? `
+            <div class="stamp-overlay pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-[14deg] opacity-90">
+              <svg class="w-24 h-24 text-mimo-terracotta" viewBox="0 0 120 120" fill="none" stroke="currentColor">
+                <circle cx="60" cy="60" r="46" stroke-width="2.5" />
+                <circle cx="60" cy="60" r="38" stroke-width="1.2" stroke-dasharray="3 3" />
+                <line x1="16" y1="48" x2="104" y2="48" stroke-width="1.4" />
+                <line x1="16" y1="72" x2="104" y2="72" stroke-width="1.4" />
+                <text x="60" y="64" text-anchor="middle" font-size="14" font-family="DM Sans, sans-serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.12em">USED</text>
+                <text x="60" y="37" text-anchor="middle" font-size="9" font-family="Zen Kaku Gothic New, sans-serif" font-weight="700" fill="currentColor" stroke="none">使用済み</text>
+                <text x="60" y="88" text-anchor="middle" font-size="8" font-family="DM Sans, sans-serif" fill="currentColor" stroke="none">${t.usedAt || ''}</text>
+              </svg>
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function useTicket(id) {
+  const t = tickets.find(item => item.id === id);
+  if (!t || t.used) return;
+
+  t.used = true;
+  t.usedAt = getShortDate();
+  saveData();
+
+  const card = document.getElementById(`ticket-card-${id}`);
+  if (card) {
+    const inner = card.querySelector('.border-dashed');
+    const stamp = document.createElement('div');
+    stamp.className = 'animate-slam-stamp pointer-events-none absolute top-1/2 left-1/2 z-20';
+    stamp.innerHTML = `
+      <svg class="w-24 h-24 text-mimo-terracotta" viewBox="0 0 120 120" fill="none" stroke="currentColor">
+        <circle cx="60" cy="60" r="46" stroke-width="2.5" />
+        <circle cx="60" cy="60" r="38" stroke-width="1.2" stroke-dasharray="3 3" />
+        <line x1="16" y1="48" x2="104" y2="48" stroke-width="1.4" />
+        <line x1="16" y1="72" x2="104" y2="72" stroke-width="1.4" />
+        <text x="60" y="64" text-anchor="middle" font-size="14" font-family="DM Sans, sans-serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.12em">USED</text>
+        <text x="60" y="37" text-anchor="middle" font-size="9" font-family="Zen Kaku Gothic New, sans-serif" font-weight="700" fill="currentColor" stroke="none">使用済み</text>
+        <text x="60" y="88" text-anchor="middle" font-size="8" font-family="DM Sans, sans-serif" fill="currentColor" stroke="none">${t.usedAt}</text>
+      </svg>`;
+    inner.appendChild(stamp);
+  }
+
+  showToast('ごほうびチケットを使用しました！お楽しみください');
+  setTimeout(() => renderTickets(), 950);
+}
+
+function deleteReward(id) {
+  rewards = rewards.filter(r => r.id !== id);
+  saveData();
+  renderRewards();
+  showToast('ごほうびを削除しました');
+}
+
+function openRewardModal() { document.getElementById('reward-modal').classList.remove('hidden'); }
+function closeRewardModal() { document.getElementById('reward-modal').classList.add('hidden'); }
+function saveReward(e) {
+  e.preventDefault();
+  const title = document.getElementById('input-r-title').value.trim();
+  const cost = parseInt(document.getElementById('input-r-cost').value, 10) || 30;
+  const note = document.getElementById('input-r-note').value.trim();
+  if (!title) return;
+  rewards.unshift({ id: 'r_' + Date.now(), title, cost, note });
+  saveData();
+  closeRewardModal();
+  renderRewards();
+  showToast('ごほうびを登録しました');
+  e.target.reset();
+}
+
+function setChallengeFilter(f) {
+  challengeFilter = f;
+  const a = document.getElementById('filter-active');
+  const p = document.getElementById('filter-paused');
+  if (f === 'active') {
+    a.className = 'text-xs font-bold px-4 py-1.5 border transition bg-mimo-mocha text-mimo-card border-mimo-mocha';
+    p.className = 'text-xs font-bold px-4 py-1.5 border transition bg-mimo-card text-mimo-muted border-mimo-border';
+  } else {
+    p.className = 'text-xs font-bold px-4 py-1.5 border transition bg-mimo-mocha text-mimo-card border-mimo-mocha';
+    a.className = 'text-xs font-bold px-4 py-1.5 border transition bg-mimo-card text-mimo-muted border-mimo-border';
+  }
+  renderAllChallenges();
+}
+
+function togglePause(id) {
+  const t = challenges.find(c => c.id === id);
+  if (!t) return;
+  t.paused = !t.paused;
+  saveData();
+  renderAllChallenges();
+  renderHomeChallenges();
+  showToast(t.paused ? 'お休みにしました' : '再開しました');
+}
+
+function openChallengeModal(id = null) {
+  const modal = document.getElementById('challenge-modal');
+  const titleEl = document.getElementById('challenge-modal-title');
+  if (id) {
+    const t = challenges.find(c => c.id === id);
+    if (!t) return;
+    titleEl.textContent = 'チャレンジを編集';
+    document.getElementById('edit-challenge-id').value = t.id;
+    document.getElementById('input-c-title').value = t.title;
+    document.getElementById('input-c-freq').value = t.frequency;
+    document.getElementById('input-c-points').value = String(t.points);
+    document.getElementById('input-c-note').value = t.note || '';
+  } else {
+    titleEl.textContent = 'チャレンジを追加';
+    document.getElementById('edit-challenge-id').value = '';
+    document.getElementById('input-c-title').value = '';
+    document.getElementById('input-c-freq').value = '毎日';
+    document.getElementById('input-c-points').value = '10';
+    document.getElementById('input-c-note').value = '';
+  }
+  modal.classList.remove('hidden');
+}
+function closeChallengeModal() { document.getElementById('challenge-modal').classList.add('hidden'); }
+
+function saveChallenge(e) {
+  e.preventDefault();
+  const id = document.getElementById('edit-challenge-id').value;
+  const title = document.getElementById('input-c-title').value.trim();
+  const frequency = document.getElementById('input-c-freq').value;
+  const pts = parseInt(document.getElementById('input-c-points').value, 10);
+  const note = document.getElementById('input-c-note').value.trim();
+  if (!title) return;
+
+  if (id) {
+    const t = challenges.find(c => c.id === id);
+    if (t) { t.title = title; t.frequency = frequency; t.points = pts; t.note = note; }
+    showToast('チャレンジを更新しました');
+  } else {
+    challenges.unshift({ id: 'c_' + Date.now(), title, frequency, points: pts, note, paused: false });
+    showToast('チャレンジを追加しました');
+  }
+  saveData();
+  closeChallengeModal();
+  renderHomeChallenges();
+  renderAllChallenges();
+}
+
+function openDeleteModal(id) { deleteTargetId = id; document.getElementById('delete-modal').classList.remove('hidden'); }
+function closeDeleteModal() { deleteTargetId = null; document.getElementById('delete-modal').classList.add('hidden'); }
+function confirmDeleteChallenge() {
+  if (!deleteTargetId) return;
+  challenges = challenges.filter(c => c.id !== deleteTargetId);
+  saveData();
+  closeDeleteModal();
+  renderHomeChallenges();
+  renderAllChallenges();
+  showToast('削除しました');
+}
+
+function switchTab(tab) {
+  ['home', 'challenges', 'stickers', 'rewards'].forEach(t => {
+    document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+  });
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    if (btn.dataset.tab === tab) {
+      btn.classList.add('text-mimo-mocha');
+      btn.classList.remove('text-mimo-muted/60');
+    } else {
+      btn.classList.remove('text-mimo-mocha');
+      btn.classList.add('text-mimo-muted/60');
+    }
+  });
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, s => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[s]));
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  loadData();
   renderHeader();
   renderPoints();
-  renderChallenges();
+  renderHomeChallenges();
+  renderAllChallenges();
   renderStickers();
-  renderRewardsAndTickets();
-  mimoStorage.save(state);
-}
-
-function switchNav(navName) {
-  activeNav = navName;
-  document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
-  document.getElementById(`view-${navName}`).classList.add("active");
-  document.querySelectorAll(".nav-item").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.nav === navName);
-  });
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-function openModal(id) {
-  document.getElementById(id).classList.remove("hidden");
-}
-
-function closeModal(id) {
-  document.getElementById(id).classList.add("hidden");
-}
-
-document.addEventListener("click", (e) => {
-  const navBtn = e.target.closest("[data-nav]");
-  if (navBtn) return switchNav(navBtn.dataset.nav);
-
-  const closeBtn = e.target.closest("[data-close-modal]");
-  if (closeBtn) return closeModal(closeBtn.dataset.closeModal);
-
-  const stickerTab = e.target.closest("[data-sticker-tab]");
-  if (stickerTab) {
-    activeStickerTab = stickerTab.dataset.stickerTab;
-    document.querySelectorAll('[data-sticker-tab]').forEach((b) =>
-      b.classList.toggle("active", b.dataset.stickerTab === activeStickerTab)
-    );
-    return renderStickers();
-  }
-
-  const catBtn = e.target.closest("[data-category]");
-  if (catBtn) {
-    activeCategory = catBtn.dataset.category;
-    return renderStickers();
-  }
-
-  const ticketTab = e.target.closest("[data-ticket-tab]");
-  if (ticketTab) {
-    activeTicketTab = ticketTab.dataset.ticketTab;
-    document.querySelectorAll("[data-ticket-tab]").forEach((b) =>
-      b.classList.toggle("active", b.dataset.ticketTab === activeTicketTab)
-    );
-    return renderRewardsAndTickets();
-  }
-
-  const completeId = e.target.dataset.completeId;
-  if (completeId) {
-    const item = state.challenges.find((c) => c.id === completeId);
-    if (!item) return;
-    state.points += item.points;
-    if (!state.completedToday.includes(item.id)) {
-      state.completedToday.push(item.id);
-    }
-    const unowned = STICKER_CATALOG.filter((s) => !state.ownedStickers.includes(s.id));
-    if (unowned.length > 0) {
-      const picked = unowned[Math.floor(Math.random() * unowned.length)];
-      state.ownedStickers.push(picked.id);
-      state.recentStickers = [picked.id, ...state.recentStickers.filter((id) => id !== picked.id)].slice(0, 6);
-      document.getElementById("rewardStickerPreview").innerHTML = renderStickerVisual(picked);
-      document.getElementById("rewardStickerName").textContent = picked.name;
-      document.getElementById("rewardStickerMessage").textContent = `+${item.points} pt 獲得＆新しいシールをお迎え！`;
-      openModal("stickerRewardModal");
-    } else {
-      showToast(`+${item.points} pt 獲得！花丸です`);
-    }
-    return renderAll();
-  }
-
-  if (e.target.dataset.togglePause) {
-    const item = state.challenges.find((c) => c.id === e.target.dataset.togglePause);
-    if (item) item.paused = !item.paused;
-    return renderAll();
-  }
-
-  if (e.target.dataset.editChallenge) {
-    const item = state.challenges.find((c) => c.id === e.target.dataset.editChallenge);
-    if (!item) return;
-    document.getElementById("challengeModalTitle").textContent = "チャレンジを編集";
-    document.getElementById("challengeIdInput").value = item.id;
-    document.getElementById("challengeTitleInput").value = item.title;
-    document.getElementById("challengeNoteInput").value = item.note || "";
-    document.getElementById("challengeFreqInput").value = item.freq;
-    document.getElementById("challengePointsInput").value = item.points;
-    return openModal("challengeModal");
-  }
-
-  if (e.target.dataset.deleteChallenge) {
-    state.challenges = state.challenges.filter((c) => c.id !== e.target.dataset.deleteChallenge);
-    return renderAll();
-  }
-
-  if (e.target.dataset.buySticker) {
-    const s = STICKER_CATALOG.find((x) => x.id === e.target.dataset.buySticker);
-    if (!s || state.ownedStickers.includes(s.id) || state.points < s.price) return;
-    state.points -= s.price;
-    state.ownedStickers.push(s.id);
-    state.recentStickers = [s.id, ...state.recentStickers.filter((id) => id !== s.id)].slice(0, 6);
-    showToast(`「${s.name}」をお迎えしました`);
-    return renderAll();
-  }
-
-  if (e.target.dataset.redeemReward) {
-    const r = state.rewards.find((x) => x.id === e.target.dataset.redeemReward);
-    if (!r || state.points < r.cost) return;
-    state.points -= r.cost;
-    const today = formatToday();
-    const ticket = {
-      id: `t_${Date.now()}`,
-      no: `NO. ${String(state.ticketSeq++).padStart(4, "0")}`,
-      title: r.title,
-      issuedDate: today.ymd,
-      used: false,
-      usedDate: "",
-    };
-    state.tickets.unshift(ticket);
-    document.getElementById("issuedTicketNo").textContent = ticket.no;
-    document.getElementById("issuedTicketTitle").textContent = ticket.title;
-    document.getElementById("issuedTicketDate").textContent = `発行日: ${ticket.issuedDate}`;
-    openModal("ticketIssuedModal");
-    return renderAll();
-  }
-
-  if (e.target.dataset.deleteReward) {
-    state.rewards = state.rewards.filter((r) => r.id !== e.target.dataset.deleteReward);
-    return renderAll();
-  }
-
-  if (e.target.dataset.useTicket) {
-    const t = state.tickets.find((x) => x.id === e.target.dataset.useTicket);
-    if (!t || t.used) return;
-    t.used = true;
-    t.usedDate = formatToday().ymd;
-    showToast("チケットを使用しました。お疲れさまです！");
-    return renderAll();
-  }
+  renderRewards();
+  switchTab('home');
 });
-
-document.getElementById("openAddChallengeBtn").addEventListener("click", () => {
-  document.getElementById("challengeModalTitle").textContent = "チャレンジを追加";
-  document.getElementById("challengeForm").reset();
-  document.getElementById("challengeIdInput").value = "";
-  document.getElementById("challengePointsInput").value = "10";
-  openModal("challengeModal");
-});
-
-document.getElementById("challengeForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const id = document.getElementById("challengeIdInput").value;
-  const payload = {
-    title: document.getElementById("challengeTitleInput").value.trim(),
-    note: document.getElementById("challengeNoteInput").value.trim(),
-    freq: document.getElementById("challengeFreqInput").value,
-    points: Number(document.getElementById("challengePointsInput").value) || 10,
-  };
-  if (id) {
-    state.challenges = state.challenges.map((c) => (c.id === id ? { ...c, ...payload } : c));
-  } else {
-    state.challenges.push({ id: `c_${Date.now()}`, paused: false, ...payload });
-  }
-  closeModal("challengeModal");
-  renderAll();
-  showToast("チャレンジを保存しました");
-});
-
-document.getElementById("openAddRewardBtn").addEventListener("click", () => {
-  document.getElementById("rewardForm").reset();
-  document.getElementById("rewardCostInput").value = "25";
-  openModal("rewardModal");
-});
-
-document.getElementById("rewardForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  state.rewards.push({
-    id: `r_${Date.now()}`,
-    title: document.getElementById("rewardTitleInput").value.trim(),
-    note: document.getElementById("rewardNoteInput").value.trim(),
-    cost: Number(document.getElementById("rewardCostInput").value) || 25,
-  });
-  closeModal("rewardModal");
-  renderAll();
-  showToast("ごほうびを登録しました");
-});
-
-document.getElementById("unownedOnlyCheckbox").addEventListener("change", renderStickers);
-
-renderAll();

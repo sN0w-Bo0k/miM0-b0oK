@@ -1,72 +1,50 @@
-const MIMO_STORAGE_KEY = "mimo_state_v1";
+const STORAGE_KEYS = {
+  POINTS: 'mimo_v5_points',
+  CHALLENGES: 'mimo_v5_challenges',
+  COMPLETED: 'mimo_v5_completed_today',
+  STICKERS: 'mimo_v5_stickers',
+  REWARDS: 'mimo_v5_rewards',
+  TICKETS: 'mimo_v5_tickets',
+  MSG_INDEX: 'mimo_v5_dailyMessageIndex'
+};
+
+const DAILY_MESSAGES = [
+  '今日は少しだけでも十分。',
+  '昨日より一歩進めたら、それで花丸。',
+  'お休みの日も、あなたの大切な一日。',
+  '今日もここを開いてくれてありがとう。',
+  'できることから、ひとつずつ。',
+  '深呼吸ひとつでも、素敵な前進。'
+];
+
+const STICKER_CATEGORIES = ['すべて', '植物・花', '動物', 'カフェ・食べ物', '装飾'];
+const STICKER_CATALOG = [
+  { id: 's_daisy', icon: '🌼', label: 'マーガレット', category: '植物・花', price: 15 },
+  { id: 's_olive', icon: '🌿', label: 'オリーブの枝', category: '植物・花', price: 15 },
+  { id: 's_tulip', icon: '🌷', label: 'チューリップ', category: '植物・花', price: 20 },
+  { id: 's_clover', icon: '🍀', label: 'よつば', category: '植物・花', price: 20 },
+  { id: 's_cat', icon: '🐈', label: 'くろねこ', category: '動物', price: 25 },
+  { id: 's_rabbit', icon: '🐇', label: 'うさぎさん', category: '動物', price: 25 },
+  { id: 's_bird', icon: '🕊️', label: 'しろい小鳥', category: '動物', price: 20 },
+  { id: 's_bear', icon: '🧸', label: 'くまのぬいぐるみ', category: '動物', price: 30 },
+  { id: 's_coffee', icon: '☕', label: 'カフェラテ', category: 'カフェ・食べ物', price: 15 },
+  { id: 's_croissant', icon: '🥐', label: 'クロワッサン', category: 'カフェ・食べ物', price: 20 },
+  { id: 's_cake', icon: '🍰', label: 'ショートケーキ', category: 'カフェ・食べ物', price: 30 },
+  { id: 's_tea', icon: '🫖', label: 'ティーポット', category: 'カフェ・食べ物', price: 25 },
+  { id: 's_stamp', icon: '📮', label: 'あかい切手', category: '装飾', price: 20 },
+  { id: 's_letter', icon: '💌', label: 'シーリング手紙', category: '装飾', price: 25 },
+  { id: 's_ribbon', icon: '🎀', label: 'サテンリボン', category: '装飾', price: 15 }
+];
 
 const DEFAULT_CHALLENGES = [
-  { id: "c1", title: "白湯を飲む", note: "一口だけでもOK", freq: "毎日", points: 5, paused: false },
-  { id: "c2", title: "5分だけストレッチ", note: "肩を回すだけでも◎", freq: "毎日", points: 10, paused: false },
-  { id: "c3", title: "机の上を少し片付ける", note: "コップを1つ下げるなど", freq: "不定期", points: 10, paused: false },
-  { id: "c4", title: "好きな飲み物でひと息つく", note: "ほっとする時間", freq: "週に数回", points: 5, paused: false },
+  { id: 'c1', title: '白湯を飲む', frequency: '毎日', points: 5, note: '一口だけでもOK', paused: false },
+  { id: 'c2', title: '5分だけストレッチ', frequency: '毎日', points: 10, note: '肩を回すだけでも◎', paused: false },
+  { id: 'c3', title: '机の上を少し片付ける', frequency: '不定期', points: 10, note: 'コップを1つ下げるなど', paused: false },
+  { id: 'c4', title: '好きな飲み物でひと息つく', frequency: '週に数回', points: 5, note: 'ほっとする時間', paused: false }
 ];
 
 const DEFAULT_REWARDS = [
-  { id: "r1", title: "好きなお菓子を1つ買う", note: "コンビニスイーツもOK", cost: 20 },
-  { id: "r2", title: "入浴剤を入れてゆっくり温まる", note: "お気に入りの香りで", cost: 30 },
-  { id: "r3", title: "カフェで好きなドリンクを頼む", note: "自分だけのひととき", cost: 50 },
+  { id: 'r1', title: '好きなお菓子を1つ買う', cost: 20, note: 'コンビニスイーツもOK' },
+  { id: 'r2', title: '入浴剤を入れてゆっくり温まる', cost: 30, note: 'お気に入りの香りで' },
+  { id: 'r3', title: 'カフェで好きなドリンクを頼む', cost: 50, note: '自分だけのひととき' }
 ];
-
-const STICKER_CATALOG = [
-  { id: "s1", name: "マーガレット", category: "植物・花", price: 15, emoji: "🌼", image: "" },
-  { id: "s2", name: "オリーブの枝", category: "植物・花", price: 15, emoji: "🌿", image: "" },
-  { id: "s3", name: "チューリップ", category: "植物・花", price: 20, emoji: "🌷", image: "" },
-  { id: "s4", name: "よつば", category: "植物・花", price: 20, emoji: "🍀", image: "" },
-  { id: "s5", name: "ラベンダー", category: "植物・花", price: 25, emoji: "💐", image: "" },
-  { id: "s6", name: "ねむりねこ", category: "動物", price: 20, emoji: "🐱", image: "" },
-  { id: "s7", name: "こぐま", category: "動物", price: 20, emoji: "🧸", image: "" },
-  { id: "s8", name: "うさぎ", category: "動物", price: 25, emoji: "🐰", image: "" },
-  { id: "s9", name: "ことり", category: "動物", price: 25, emoji: "🐦", image: "" },
-  { id: "s10", name: "コーヒー", category: "カフェ・食べ物", price: 15, emoji: "☕", image: "" },
-  { id: "s11", name: "クロワッサン", category: "カフェ・食べ物", price: 20, emoji: "🥐", image: "" },
-  { id: "s12", name: "いちごタルト", category: "カフェ・食べ物", price: 25, emoji: "🥧", image: "" },
-  { id: "s13", name: "あかい切手", category: "装飾", price: 20, emoji: "📮", image: "" },
-  { id: "s14", name: "シーリング手紙", category: "装飾", price: 25, emoji: "💌", image: "" },
-  { id: "s15", name: "サテンリボン", category: "装飾", price: 15, emoji: "🎀", image: "" },
-];
-
-const DAILY_MESSAGES = [
-  "今日は少しだけでも十分。",
-  "昨日より一歩進めたら、それで花丸。",
-  "お休みの日も、あなたの大切な一日。",
-  "今日もここを開いてくれてありがとう。",
-];
-
-function createDefaultState() {
-  return {
-    points: 20,
-    challenges: DEFAULT_CHALLENGES,
-    completedToday: [],
-    rewards: DEFAULT_REWARDS,
-    ownedStickers: ["s1", "s2", "s13"],
-    recentStickers: ["s13", "s2", "s1"],
-    tickets: [],
-    ticketSeq: 1,
-  };
-}
-
-const mimoStorage = {
-  load() {
-    try {
-      const raw = localStorage.getItem(MIMO_STORAGE_KEY);
-      if (!raw) return createDefaultState();
-      return { ...createDefaultState(), ...JSON.parse(raw) };
-    } catch (e) {
-      console.error("mimo storage load error:", e);
-      return createDefaultState();
-    }
-  },
-  save(state) {
-    try {
-      localStorage.setItem(MIMO_STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {
-      console.error("mimo storage save error:", e);
-    }
-  },
-};
