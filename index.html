@@ -203,7 +203,7 @@
       </section>
 
       <!-- ===================================== -->
-      <!-- 3. 手帳・シール画面 (ALBUM & SHOP)    -->
+      <!-- 3. 手帳・シール画面 (NOTEBOOK & SHOP) -->
       <!-- ===================================== -->
       <section id="view-stickers" class="hidden space-y-5 view-fade">
         <header class="flex items-end justify-between border-b border-mimo-mocha/15 pb-3">
@@ -216,21 +216,92 @@
           </span>
         </header>
 
-        <!-- サブタブ -->
-        <div class="grid grid-cols-2 border border-mimo-mocha bg-mimo-card">
-          <button id="subtab-album" onclick="setStickerSubTab('album')" class="py-2 text-xs font-bold transition bg-mimo-mocha text-mimo-card">
+        <!-- サブタブ（3タブ：手帳ページ / あつめた図鑑 / ショップ） -->
+        <div class="grid grid-cols-3 border border-mimo-mocha bg-mimo-card">
+          <button id="subtab-notebook" onclick="setStickerSubTab('notebook')" class="py-2 text-xs font-bold transition bg-mimo-mocha text-mimo-card">
+            手帳ページ
+          </button>
+          <button id="subtab-album" onclick="setStickerSubTab('album')" class="py-2 text-xs font-bold transition text-mimo-muted border-l border-mimo-border">
             あつめた図鑑
           </button>
-          <button id="subtab-shop" onclick="setStickerSubTab('shop')" class="py-2 text-xs font-bold transition text-mimo-muted">
-            シール交換ショップ
+          <button id="subtab-shop" onclick="setStickerSubTab('shop')" class="py-2 text-xs font-bold transition text-mimo-muted border-l border-mimo-border">
+            ショップ
           </button>
         </div>
 
-        <!-- カテゴリ絞り込み -->
-        <div id="sticker-category-bar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        <!-- A. コラージュ手帳ページ（自由配置・文字・スタンプ） -->
+        <div id="panel-notebook" class="space-y-3.5">
+          <!-- ツールバー -->
+          <div class="bg-mimo-card border border-mimo-border shadow-card p-2.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <button id="nb-save-btn" onclick="saveNotebookPage()" class="bg-mimo-olive text-mimo-card text-[11px] font-bold px-3 py-1.5 shadow-card hover:opacity-90 active:scale-95 transition">
+                  保存する
+                </button>
+                <button onclick="openNotebookClearModal()" class="bg-mimo-bg border border-mimo-border text-mimo-muted text-[11px] font-bold px-2.5 py-1.5 hover:border-mimo-mocha transition">
+                  全消去
+                </button>
+              </div>
+              <span id="nb-status" class="text-[10px] font-bold text-mimo-muted">自動保存済み</span>
+            </div>
 
-        <!-- A. あつめた図鑑 -->
-        <div id="panel-album" class="space-y-3">
+            <!-- 追加ボタン群 -->
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="openNbPicker('sticker')" class="flex flex-col items-center justify-center gap-0.5 py-2 border border-mimo-border bg-mimo-bg/70 hover:bg-mimo-kraft/40 active:scale-95 transition">
+                <span class="text-sm leading-none">🌼</span>
+                <span class="text-[10px] font-bold text-mimo-mocha">シールを貼る</span>
+              </button>
+              <button onclick="openNbPicker('stamp')" class="flex flex-col items-center justify-center gap-0.5 py-2 border border-mimo-border bg-mimo-bg/70 hover:bg-mimo-kraft/40 active:scale-95 transition">
+                <span class="text-sm leading-none">💮</span>
+                <span class="text-[10px] font-bold text-mimo-mocha">スタンプ</span>
+              </button>
+              <button onclick="openNbTextModal()" class="flex flex-col items-center justify-center gap-0.5 py-2 border border-mimo-border bg-mimo-bg/70 hover:bg-mimo-kraft/40 active:scale-95 transition">
+                <span class="text-sm leading-none font-serif italic font-bold text-mimo-mocha">Aa</span>
+                <span class="text-[10px] font-bold text-mimo-mocha">文字を書く</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 手帳キャンバス本体 -->
+          <div class="relative pt-2">
+            <div class="washi-tape w-24 h-[16px] absolute top-0 left-1/2 -translate-x-1/2 -rotate-1 z-20 pointer-events-none"></div>
+            <div id="notebook-canvas" class="notebook-canvas relative w-full h-[430px] border border-mimo-border shadow-paper overflow-hidden select-none">
+              <!-- 空の時の案内 -->
+              <div id="notebook-empty-hint" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-6">
+                <p class="font-serif italic text-xl text-mimo-mocha/35">My Collage Page</p>
+                <p class="text-[11px] text-mimo-muted/75 mt-1 leading-relaxed">
+                  上のボタンからシール・スタンプ・文字を追加して<br />
+                  指やマウスで自由に動かしてみよう
+                </p>
+              </div>
+              <!-- 配置アイテムがここに入ります -->
+              <div id="notebook-items-layer" class="absolute inset-0"></div>
+            </div>
+          </div>
+
+          <!-- 選択中アイテムの編集バー -->
+          <div id="nb-selected-bar" class="hidden bg-mimo-card border border-mimo-mocha/40 shadow-card px-3 py-2.5 flex items-center justify-between gap-2">
+            <span class="text-[10px] font-bold text-mimo-muted shrink-0">選択中:</span>
+            <div class="flex items-center gap-1.5 flex-wrap justify-end">
+              <button onclick="transformSelectedItem('rotateLeft')" class="px-2 py-1 text-[11px] font-bold bg-mimo-bg border border-mimo-border text-mimo-mocha" title="左に傾ける">↺</button>
+              <button onclick="transformSelectedItem('rotateRight')" class="px-2 py-1 text-[11px] font-bold bg-mimo-bg border border-mimo-border text-mimo-mocha" title="右に傾ける">↻</button>
+              <button onclick="transformSelectedItem('scaleDown')" class="px-2 py-1 text-[11px] font-bold bg-mimo-bg border border-mimo-border text-mimo-mocha" title="小さくする">−</button>
+              <button onclick="transformSelectedItem('scaleUp')" class="px-2 py-1 text-[11px] font-bold bg-mimo-bg border border-mimo-border text-mimo-mocha" title="大きくする">＋</button>
+              <button onclick="transformSelectedItem('front')" class="px-2 py-1 text-[10px] font-bold bg-mimo-bg border border-mimo-border text-mimo-mocha">前面へ</button>
+              <button onclick="deleteSelectedItem()" class="px-2 py-1 text-[10px] font-bold bg-mimo-terracottaLight border border-mimo-terracotta/50 text-mimo-terracotta">削除</button>
+            </div>
+          </div>
+
+          <p class="text-[10px] text-mimo-muted text-center">
+            ※アイテムをタップすると、傾き・サイズ変更・削除ができます
+          </p>
+        </div>
+
+        <!-- カテゴリ絞り込み（図鑑・ショップ共通） -->
+        <div id="sticker-category-bar" class="hidden flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+        <!-- B. あつめた図鑑 -->
+        <div id="panel-album" class="hidden space-y-3">
           <div class="relative pt-2">
             <div class="washi-tape w-20 h-4 absolute top-0 left-6 -rotate-2 z-10"></div>
             <div class="bg-mimo-card border border-mimo-border shadow-paper p-4">
@@ -246,7 +317,7 @@
           </p>
         </div>
 
-        <!-- B. シール交換ショップ -->
+        <!-- C. シール交換ショップ -->
         <div id="panel-shop" class="hidden space-y-4">
           <div class="shadow-paper overflow-hidden border border-mimo-border bg-mimo-card">
             <!-- 13本の縦長スカラップひさし -->
@@ -274,12 +345,9 @@
 
               <!-- 2点吊り下げ「OPEN」看板（フラット・縁線なし・ベージュ寄りグレーの紐とピン） -->
               <svg class="w-[74px] h-[54px] shrink-0 overflow-visible" viewBox="0 0 74 54" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="OPEN">
-                <!-- 看板の背面にしっかり食い込むベージュグレーの紐 -->
                 <line x1="37" y1="8" x2="18" y2="27" stroke="#B8AFA3" stroke-width="1.2" stroke-linecap="round" />
                 <line x1="37" y1="8" x2="56" y2="27" stroke="#B8AFA3" stroke-width="1.2" stroke-linecap="round" />
-                <!-- 縁線なしのフラットな丸いピン -->
                 <circle cx="37" cy="8" r="2.8" fill="#B8AFA3" />
-                <!-- フラットなオリーブグリーンの看板 -->
                 <g transform="rotate(2.5 37 35)">
                   <rect x="8" y="22" width="58" height="26" rx="1.5" fill="#5E6A52" />
                   <rect x="11" y="25" width="52" height="20" rx="0.5" fill="none" stroke="#FAF6EE" stroke-width="0.6" stroke-opacity="0.45" stroke-dasharray="2 2" />
@@ -402,7 +470,6 @@
         <p class="text-xs font-bold tracking-widest text-mimo-card uppercase">Ticket Issued!</p>
 
         <div class="svg-ticket-container">
-          <!-- 左右の正円半円アーチ縁線（固定サイズ 14x26） -->
           <svg class="ticket-notch-arc left" viewBox="0 0 14 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M 1 1 A 12 12 0 0 1 1 25" stroke="#C87F65" stroke-width="1.5" />
           </svg>
@@ -410,7 +477,6 @@
             <path d="M 13 1 A 12 12 0 0 0 13 25" stroke="#C87F65" stroke-width="1.5" />
           </svg>
 
-          <!-- 透過マスクされたチケット本体 -->
           <div class="ticket-body relative z-10 px-6 py-5 text-left">
             <div class="border border-dashed border-mimo-terracotta/60 p-4 space-y-3">
               <div class="flex items-center justify-between border-b border-mimo-terracotta/30 pb-2">
@@ -535,6 +601,68 @@
         <div class="flex gap-2.5">
           <button onclick="closeDeleteModal()" class="flex-1 bg-mimo-bg border border-mimo-border text-mimo-muted text-xs font-bold py-2.5">やめておく</button>
           <button onclick="confirmDeleteChallenge()" class="flex-1 bg-mimo-terracotta text-mimo-card text-xs font-bold py-2.5">削除する</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. 手帳：シール／スタンプ選択モーダル -->
+    <div id="nb-picker-modal" class="hidden fixed inset-0 bg-mimo-mocha/45 backdrop-blur-[1px] z-[200] flex items-end justify-center p-4">
+      <div class="bg-mimo-card w-full max-w-[440px] border-2 border-mimo-mocha shadow-2xl p-5 space-y-3.5 max-h-[75vh] flex flex-col">
+        <div class="flex items-center justify-between border-b border-dashed border-mimo-border pb-2.5 shrink-0">
+          <h3 id="nb-picker-title" class="text-base font-bold text-mimo-mocha">シールを選ぶ</h3>
+          <button onclick="closeNbPicker()" class="text-mimo-muted text-lg px-1">✕</button>
+        </div>
+        <div id="nb-picker-grid" class="grid grid-cols-3 gap-2.5 overflow-y-auto py-1"></div>
+      </div>
+    </div>
+
+    <!-- 7. 手帳：テキスト入力モーダル -->
+    <div id="nb-text-modal" class="hidden fixed inset-0 bg-mimo-mocha/45 backdrop-blur-[1px] z-[200] flex items-end justify-center p-4">
+      <div class="bg-mimo-card w-full max-w-[440px] border-2 border-mimo-mocha shadow-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-dashed border-mimo-border pb-2.5">
+          <h3 class="text-base font-bold text-mimo-mocha">文字を書き込む</h3>
+          <button onclick="closeNbTextModal()" class="text-mimo-muted text-lg px-1">✕</button>
+        </div>
+        <form onsubmit="addNotebookText(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-mimo-mocha mb-1">ひとことメモ</label>
+            <textarea id="input-nb-text" rows="2" required placeholder="例：今日もよくがんばったね" class="w-full bg-mimo-bg border border-mimo-border px-3.5 py-2.5 text-sm text-mimo-mocha focus:outline-none focus:border-mimo-mocha"></textarea>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-mimo-mocha mb-1">文字の色</label>
+              <select id="input-nb-color" class="w-full bg-mimo-bg border border-mimo-border px-3 py-2 text-xs text-mimo-mocha">
+                <option value="#3E332B">ディープモカ（基本）</option>
+                <option value="#5E6A52">オリーブグリーン</option>
+                <option value="#C87F65">テラコッタ</option>
+                <option value="#8C7A78">モーヴ</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-mimo-mocha mb-1">スタイル</label>
+              <select id="input-nb-style" class="w-full bg-mimo-bg border border-mimo-border px-3 py-2 text-xs text-mimo-mocha">
+                <option value="plain">ペン書き（枠なし）</option>
+                <option value="label">クラフトラベル風</option>
+                <option value="memo">ふせんメモ風</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex gap-2.5 pt-1">
+            <button type="button" onclick="closeNbTextModal()" class="flex-1 bg-mimo-bg border border-mimo-border text-mimo-muted text-xs font-bold py-2.5">キャンセル</button>
+            <button type="submit" class="flex-1 bg-mimo-mocha text-mimo-card text-xs font-bold py-2.5">手帳に貼る</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 8. 手帳：全消去確認モーダル -->
+    <div id="nb-clear-modal" class="hidden fixed inset-0 bg-mimo-mocha/45 backdrop-blur-[1px] z-[210] flex items-center justify-center p-6">
+      <div class="bg-mimo-card w-full max-w-[320px] border-2 border-mimo-mocha shadow-2xl p-5 text-center space-y-4">
+        <p class="text-sm font-bold text-mimo-mocha">ページを白紙に戻しますか？</p>
+        <p class="text-xs text-mimo-muted">集めたシール自体はなくなりません。いつでもまた貼り直せます。</p>
+        <div class="flex gap-2.5">
+          <button onclick="closeNotebookClearModal()" class="flex-1 bg-mimo-bg border border-mimo-border text-mimo-muted text-xs font-bold py-2.5">やめておく</button>
+          <button onclick="confirmClearNotebook()" class="flex-1 bg-mimo-terracotta text-mimo-card text-xs font-bold py-2.5">白紙にする</button>
         </div>
       </div>
     </div>
