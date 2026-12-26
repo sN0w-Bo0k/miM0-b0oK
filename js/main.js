@@ -183,6 +183,12 @@ function renderAllChallenges() {
     </div>`).join('');
 }
 
+function stickerVisualHtml(s, sizeClass = 'text-3xl') {
+  const fallback = `<span class="${sizeClass} leading-none">${s ? s.icon : '🌼'}</span>`;
+  if (!s || !s.img) return fallback;
+  return `<img src="${s.img}" alt="${escapeHtml(s.label)}" class="w-full h-full object-contain pointer-events-none" onerror="this.outerHTML='${fallback.replace(/'/g, "\\'")}'" />`;
+}
+
 function renderStickers() {
   const ownedList = STICKER_CATALOG.filter(s => (ownedStickers[s.id] || 0) > 0);
   document.getElementById('sticker-owned-count').textContent = ownedList.length;
@@ -192,7 +198,7 @@ function renderStickers() {
   while (preview.length < 4) preview.push(null);
   document.getElementById('home-sticker-preview').innerHTML = preview.map(s => s ? `
     <div class="bg-mimo-card border border-dashed border-mimo-border shadow-card py-2.5 px-1 flex flex-col items-center justify-center gap-1">
-      <div class="w-10 h-10 rounded-full sticker-diecut flex items-center justify-center text-xl">${s.icon}</div>
+      <div class="w-10 h-10 rounded-full sticker-diecut flex items-center justify-center overflow-hidden p-1">${stickerVisualHtml(s, 'text-xl')}</div>
       <span class="text-[9px] font-bold text-mimo-muted truncate w-full text-center mt-0.5">${s.label}</span>
     </div>` : `
     <div class="bg-mimo-card/60 border border-dashed border-mimo-border py-2.5 px-1 flex flex-col items-center justify-center gap-1 opacity-50">
@@ -213,8 +219,8 @@ function renderStickers() {
     const owned = (ownedStickers[s.id] || 0) > 0;
     return `
       <div class="border border-dashed ${owned ? 'border-mimo-border bg-mimo-bg/65' : 'border-mimo-border/60 bg-mimo-bg/30 opacity-55'} p-2.5 flex flex-col items-center justify-center gap-1.5">
-        <div class="w-12 h-12 rounded-full ${owned ? 'sticker-diecut' : 'bg-mimo-kraft/40 border border-dashed border-mimo-border'} flex items-center justify-center text-2xl">
-          ${owned ? s.icon : '<span class="text-xs text-mimo-muted">?</span>'}
+        <div class="w-12 h-12 rounded-full ${owned ? 'sticker-diecut' : 'bg-mimo-kraft/40 border border-dashed border-mimo-border'} flex items-center justify-center overflow-hidden p-1">
+          ${owned ? stickerVisualHtml(s, 'text-2xl') : '<span class="text-xs text-mimo-muted">?</span>'}
         </div>
         <span class="text-[10px] font-bold ${owned ? 'text-mimo-mocha' : 'text-mimo-muted'} truncate w-full text-center">${owned ? s.label : '未獲得'}</span>
         <span class="text-[8px] px-1.5 py-0.5 bg-mimo-mauveLight text-mimo-mauve font-bold">${s.category}</span>
@@ -239,8 +245,8 @@ function renderStickers() {
           <span class="price-tag">${s.price} pt</span>
         </div>
 
-        <div class="w-14 h-14 rounded-full ${isOwned ? 'bg-mimo-bg opacity-65' : 'sticker-diecut'} flex items-center justify-center text-3xl relative">
-          ${s.icon}
+        <div class="w-14 h-14 rounded-full ${isOwned ? 'bg-mimo-bg opacity-65' : 'sticker-diecut'} flex items-center justify-center overflow-hidden p-1 relative">
+          ${stickerVisualHtml(s, 'text-3xl')}
         </div>
 
         ${isOwned ? `
@@ -320,11 +326,79 @@ function buySticker(id) {
 }
 
 /* ========================================= */
-/* 手帳コラージュ機能（ドラッグ・編集・保存） */
+/* 手帳コラージュ機能                          */
 /* ========================================= */
 function setNbStatus(text) {
   const el = document.getElementById('nb-status');
   if (el) el.textContent = text;
+}
+
+function renderCollageHtml(col) {
+  if (!col) return '';
+  const imgFallback = (() => {
+    if (col.kind === 'tape_olive') return `<div class="collage-tape-olive"></div>`;
+    if (col.kind === 'tape_terra') return `<div class="collage-tape-terra"></div>`;
+    if (col.kind === 'tag') {
+      return `<div class="collage-tag"><span class="font-en text-[10px] font-bold tracking-[0.12em] text-mimo-mocha">${escapeHtml(col.text || 'TAG')}</span></div>`;
+    }
+    if (col.kind === 'kraft') {
+      return `<div class="collage-kraft flex flex-col justify-between"><span class="font-en text-[9px] font-bold tracking-[0.14em] text-mimo-mocha/70">KRAFT</span><span class="font-handEn text-lg text-mimo-mocha leading-none">${escapeHtml(col.text || 'Notes')}</span></div>`;
+    }
+    return `
+      <div class="collage-newspaper text-left">
+        <p class="font-serif font-bold text-[10px] tracking-[0.08em] text-mimo-mocha border-b border-mimo-mocha/30 pb-0.5">${escapeHtml(col.headline || 'DAILY')}</p>
+        <p class="font-serif italic text-[9px] text-mimo-muted leading-tight mt-1">${escapeHtml(col.body || 'Small steps.')}</p>
+      </div>`;
+  })();
+
+  if (!col.img) return imgFallback;
+  return `<img src="${col.img}" alt="${escapeHtml(col.label)}" class="max-w-[150px] max-h-[110px] object-contain pointer-events-none" onerror="this.outerHTML=${JSON.stringify(imgFallback)}" />`;
+}
+
+function renderStampHtml(st, dateStr, sizeClass = 'w-24 h-24') {
+  const shape = st.shape || 'rect';
+  if (shape === 'rect') {
+    return `
+      <svg class="${sizeClass}" style="color:${st.color}; opacity:0.86;" viewBox="0 0 140 84" fill="none" stroke="currentColor">
+        <rect x="4" y="4" width="132" height="76" rx="2" stroke-width="2.2" />
+        <rect x="9" y="9" width="122" height="66" rx="1" stroke-width="1" stroke-dasharray="3 2" />
+        <text x="70" y="34" text-anchor="middle" font-size="16" font-family="Cormorant Garamond, serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.14em">${escapeHtml(st.label)}</text>
+        <line x1="22" y1="45" x2="118" y2="45" stroke-width="1" />
+        <text x="70" y="59" text-anchor="middle" font-size="8.5" font-family="DM Sans, sans-serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.1em">${escapeHtml(st.sub)}</text>
+        <text x="70" y="71" text-anchor="middle" font-size="8" font-family="DM Sans, sans-serif" fill="currentColor" stroke="none">${escapeHtml(dateStr)}</text>
+      </svg>`;
+  }
+  if (shape === 'frame') {
+    return `
+      <svg class="${sizeClass}" style="color:${st.color}; opacity:0.88;" viewBox="0 0 136 92" fill="none" stroke="currentColor">
+        <path d="M16 6 H120 L130 16 V76 L120 86 H16 L6 76 V16 Z" stroke-width="2" />
+        <circle cx="16" cy="16" r="2.2" fill="currentColor" stroke="none" />
+        <circle cx="120" cy="16" r="2.2" fill="currentColor" stroke="none" />
+        <circle cx="16" cy="76" r="2.2" fill="currentColor" stroke="none" />
+        <circle cx="120" cy="76" r="2.2" fill="currentColor" stroke="none" />
+        <text x="68" y="42" text-anchor="middle" font-size="14" font-family="Cormorant Garamond, serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.12em">${escapeHtml(st.label)}</text>
+        <text x="68" y="59" text-anchor="middle" font-size="8" font-family="DM Sans, sans-serif" fill="currentColor" stroke="none" letter-spacing="0.12em">${escapeHtml(st.sub)}</text>
+        <text x="68" y="73" text-anchor="middle" font-size="8" font-family="DM Sans, sans-serif" font-weight="700" fill="currentColor" stroke="none">${escapeHtml(dateStr)}</text>
+      </svg>`;
+  }
+  if (shape === 'text') {
+    return `
+      <div class="px-2 py-1 text-center leading-none" style="color:${st.color}; opacity:0.9;">
+        <p class="font-handEn font-bold text-2xl tracking-wide whitespace-nowrap">${escapeHtml(st.label)}</p>
+        <p class="font-en text-[8px] font-bold tracking-[0.18em] mt-0.5">${escapeHtml(dateStr)}</p>
+      </div>`;
+  }
+  /* wave（波線のある消印スタンプ） */
+  return `
+    <svg class="${sizeClass}" style="color:${st.color}; opacity:0.86;" viewBox="0 0 156 84" fill="none" stroke="currentColor">
+      <circle cx="44" cy="42" r="32" stroke-width="2" />
+      <circle cx="44" cy="42" r="25" stroke-width="1" stroke-dasharray="2.5 2.5" />
+      <text x="44" y="38" text-anchor="middle" font-size="8.5" font-family="DM Sans, sans-serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.08em">${escapeHtml(st.label)}</text>
+      <text x="44" y="50" text-anchor="middle" font-size="8" font-family="DM Sans, sans-serif" font-weight="700" fill="currentColor" stroke="none">${escapeHtml(dateStr)}</text>
+      <path d="M84 26 Q93 18 102 26 T120 26 T138 26 T152 26" stroke-width="1.6" stroke-linecap="round" />
+      <path d="M84 42 Q93 34 102 42 T120 42 T138 42 T152 42" stroke-width="1.6" stroke-linecap="round" />
+      <path d="M84 58 Q93 50 102 58 T120 58 T138 58 T152 58" stroke-width="1.6" stroke-linecap="round" />
+    </svg>`;
 }
 
 function renderNotebook() {
@@ -346,21 +420,16 @@ function renderNotebook() {
 
     if (item.type === 'sticker') {
       const s = STICKER_CATALOG.find(cat => cat.id === item.refId);
-      el.innerHTML = `<div class="w-14 h-14 rounded-full sticker-diecut flex items-center justify-center text-3xl">${s ? s.icon : '🌼'}</div>`;
+      el.innerHTML = `<div class="w-14 h-14 rounded-full sticker-diecut flex items-center justify-center overflow-hidden p-1">${stickerVisualHtml(s, 'text-3xl')}</div>`;
+    } else if (item.type === 'collage') {
+      const col = COLLAGE_CATALOG.find(cat => cat.id === item.refId);
+      el.innerHTML = renderCollageHtml(col);
     } else if (item.type === 'stamp') {
       const st = STAMP_CATALOG.find(cat => cat.id === item.refId) || STAMP_CATALOG[0];
-      el.innerHTML = `
-        <svg class="w-20 h-20" style="color:${st.color}; opacity:0.86;" viewBox="0 0 120 120" fill="none" stroke="currentColor">
-          <circle cx="60" cy="60" r="46" stroke-width="2.5" />
-          <circle cx="60" cy="60" r="38" stroke-width="1.2" stroke-dasharray="3 3" />
-          <line x1="16" y1="48" x2="104" y2="48" stroke-width="1.4" />
-          <line x1="16" y1="72" x2="104" y2="72" stroke-width="1.4" />
-          <text x="60" y="64" text-anchor="middle" font-size="13" font-family="Zen Kaku Gothic New, sans-serif" font-weight="700" fill="currentColor" stroke="none">${escapeHtml(st.label)}</text>
-          <text x="60" y="37" text-anchor="middle" font-size="8" font-family="DM Sans, sans-serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.08em">${escapeHtml(st.sub)}</text>
-          <text x="60" y="88" text-anchor="middle" font-size="7.5" font-family="DM Sans, sans-serif" fill="currentColor" stroke="none">${escapeHtml(item.date || getShortDate())}</text>
-        </svg>`;
+      el.innerHTML = renderStampHtml(st, item.date || getShortDate(), 'w-28 h-20');
     } else if (item.type === 'text') {
-      let styleClass = 'px-2 py-1 text-sm font-bold whitespace-pre-wrap text-center max-w-[190px] leading-snug';
+      const fontCls = item.font === 'handYomogi' ? 'font-handYomogi' : item.font === 'handEn' ? 'font-handEn text-xl' : 'font-handJp';
+      let styleClass = `px-2 py-1 text-sm font-bold whitespace-pre-wrap text-center max-w-[200px] leading-snug ${fontCls}`;
       if (item.style === 'label') {
         styleClass += ' bg-mimo-kraft/95 border border-mimo-mocha/15 shadow-sm';
       } else if (item.style === 'memo') {
@@ -455,26 +524,33 @@ function openNbPicker(mode) {
 
   if (mode === 'sticker') {
     title.textContent = 'シールを選んで貼る';
+    grid.className = 'grid grid-cols-3 gap-2.5 overflow-y-auto py-1';
     const owned = STICKER_CATALOG.filter(s => (ownedStickers[s.id] || 0) > 0);
     if (owned.length === 0) {
       grid.innerHTML = `<div class="col-span-3 py-6 text-center text-xs text-mimo-muted">まだシールがありません。<br />チャレンジ達成やショップで集めてね。</div>`;
     } else {
       grid.innerHTML = owned.map(s => `
         <button onclick="addNotebookSticker('${s.id}')" class="border border-dashed border-mimo-border bg-mimo-bg/70 hover:bg-mimo-kraft/40 p-2.5 flex flex-col items-center gap-1.5 transition">
-          <div class="w-12 h-12 rounded-full sticker-diecut flex items-center justify-center text-2xl">${s.icon}</div>
+          <div class="w-12 h-12 rounded-full sticker-diecut flex items-center justify-center overflow-hidden p-1">${stickerVisualHtml(s, 'text-2xl')}</div>
           <span class="text-[10px] font-bold text-mimo-mocha truncate w-full text-center">${s.label}</span>
         </button>
       `).join('');
     }
+  } else if (mode === 'collage') {
+    title.textContent = 'コラージュ素材を選ぶ';
+    grid.className = 'grid grid-cols-2 gap-2.5 overflow-y-auto py-1';
+    grid.innerHTML = COLLAGE_CATALOG.map(col => `
+      <button onclick="addNotebookCollage('${col.id}')" class="border border-dashed border-mimo-border bg-mimo-bg/70 hover:bg-mimo-kraft/40 p-3 flex flex-col items-center justify-center gap-2 transition min-h-[96px]">
+        <div class="pointer-events-none scale-90">${renderCollageHtml(col)}</div>
+        <span class="text-[10px] font-bold text-mimo-mocha">${col.label}</span>
+      </button>
+    `).join('');
   } else {
-    title.textContent = 'スタンプを選んで押す';
+    title.textContent = '英国風スタンプを選ぶ';
+    grid.className = 'grid grid-cols-2 gap-2.5 overflow-y-auto py-1';
     grid.innerHTML = STAMP_CATALOG.map(st => `
-      <button onclick="addNotebookStamp('${st.id}')" class="border border-dashed border-mimo-border bg-mimo-bg/70 hover:bg-mimo-kraft/40 p-2 flex flex-col items-center gap-1 transition">
-        <svg class="w-14 h-14" style="color:${st.color};" viewBox="0 0 120 120" fill="none" stroke="currentColor">
-          <circle cx="60" cy="60" r="46" stroke-width="2.5" />
-          <circle cx="60" cy="60" r="38" stroke-width="1.2" stroke-dasharray="3 3" />
-          <text x="60" y="65" text-anchor="middle" font-size="16" font-family="Zen Kaku Gothic New, sans-serif" font-weight="700" fill="currentColor" stroke="none">${st.label}</text>
-        </svg>
+      <button onclick="addNotebookStamp('${st.id}')" class="border border-dashed border-mimo-border bg-mimo-bg/70 hover:bg-mimo-kraft/40 p-2.5 flex flex-col items-center gap-1 transition">
+        <div class="pointer-events-none">${renderStampHtml(st, getShortDate(), 'w-24 h-16')}</div>
         <span class="text-[10px] font-bold text-mimo-mocha">${st.label}</span>
       </button>
     `).join('');
@@ -502,7 +578,26 @@ function addNotebookSticker(refId) {
   closeNbPicker();
   renderNotebook();
   setNbStatus('自動保存済み');
-  showToast('シールを貼りました！動かして配置できます');
+  showToast('シールを貼りました！');
+}
+
+function addNotebookCollage(refId) {
+  const newItem = {
+    id: 'nb_' + Date.now(),
+    type: 'collage',
+    refId,
+    x: 50 + (Math.random() * 12 - 6),
+    y: 35 + (Math.random() * 12 - 6),
+    rotation: Math.round(Math.random() * 12 - 6),
+    scale: 1
+  };
+  notebookItems.push(newItem);
+  selectedNbId = newItem.id;
+  saveData();
+  closeNbPicker();
+  renderNotebook();
+  setNbStatus('自動保存済み');
+  showToast('素材を重ねました！');
 }
 
 function addNotebookStamp(refId) {
@@ -512,8 +607,8 @@ function addNotebookStamp(refId) {
     refId,
     date: getShortDate(),
     x: 50 + (Math.random() * 16 - 8),
-    y: 50 + (Math.random() * 16 - 8),
-    rotation: -10 + Math.round(Math.random() * 12),
+    y: 55 + (Math.random() * 14 - 7),
+    rotation: -8 + Math.round(Math.random() * 14),
     scale: 1
   };
   notebookItems.push(newItem);
@@ -536,6 +631,7 @@ function closeNbTextModal() {
 function addNotebookText(e) {
   e.preventDefault();
   const text = document.getElementById('input-nb-text').value.trim();
+  const font = document.getElementById('input-nb-font').value;
   const color = document.getElementById('input-nb-color').value;
   const style = document.getElementById('input-nb-style').value;
   if (!text) return;
@@ -544,6 +640,7 @@ function addNotebookText(e) {
     id: 'nb_' + Date.now(),
     type: 'text',
     text,
+    font,
     color,
     style,
     x: 50,
@@ -557,7 +654,7 @@ function addNotebookText(e) {
   closeNbTextModal();
   renderNotebook();
   setNbStatus('自動保存済み');
-  showToast('文字を貼りました！');
+  showToast('手書き文字を貼りました！');
 }
 
 function transformSelectedItem(action) {
