@@ -2,374 +2,544 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>mimo（ミモ）― 小さな頑張りを集める手帳</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>mimo（ミモ）— 小さな頑張りを集める手帳</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Zen Kaku Gothic New, Cormorant Garamond, DM Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"
-    rel="stylesheet"
-  />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600;1,700&family=DM+Sans:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            mimo: {
+              bg: '#F5F0E6',          // ライトベージュ方眼背景
+              grid: '#E6DEC8',        // 方眼グリッド線
+              card: '#FAF6EE',        // アイボリーカード
+              border: '#DCD2C0',      // 罫線・枠線
+              mocha: '#3E332B',       // ディープモカブラウン（高コントラスト）
+              muted: '#7A685F',       // サブテキスト
+              olive: '#5E6A52',       // オリーブグリーン（ポイント・達成）
+              oliveLight: '#ECEFE9',
+              terracotta: '#C87F65',  // テラコッタ（スタンプ・チケット・ひさし）
+              terracottaLight: '#F7EBE7',
+              mauve: '#8C7A78',       // 落ち着いたモーヴ（タグ）
+              mauveLight: '#F2ECEF',
+              kraft: '#E6D8C3',       // クラフト紙ラベル
+              brass: '#A68966'        // 真鍮ペーパークリップ
+            }
+          },
+          fontFamily: {
+            sans: ['"Zen Kaku Gothic New"', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', 'serif'],
+            en: ['"DM Sans"', 'sans-serif']
+          },
+          boxShadow: {
+            paper: '0 4px 14px rgba(62, 51, 43, 0.06)',
+            card: '0 2px 6px rgba(62, 51, 43, 0.04)',
+            toast: '0 8px 24px rgba(62, 51, 43, 0.22)'
+          }
+        }
+      }
+    };
+  </script>
+
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- ヘッダー -->
-    <header class="app-header">
-      <div class="brand-block">
-        <div class="brand-row">
-          <h1 class="brand-logo">mimo</h1>
-          <span class="brand-vol">VOL.02</span>
-        </div>
-        <p class="brand-sub">小さな頑張りを集める手帳</p>
-      </div>
-      <div class="date-block">
-        <span class="date-label">TODAY</span>
-        <time id="todayDate" class="date-value">2026.12.26 SAT</time>
-      </div>
-    </header>
+
+  <div class="app-shell graph-bg">
+
+    <!-- フローティング通知（トースト） -->
+    <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[150] bg-mimo-mocha text-mimo-card px-5 py-2.5 rounded-full shadow-toast text-xs font-medium flex items-center gap-2 whitespace-nowrap border border-mimo-kraft/30">
+      <span class="w-2 h-2 rounded-full bg-mimo-terracotta inline-block"></span>
+      <span id="toast-message"></span>
+    </div>
 
     <!-- メインコンテンツ -->
-    <main id="appMain" class="app-main">
-      <!-- ホーム -->
-      <section id="view-home" class="view active" aria-label="ホーム">
-        <article class="daily-note-card">
-          <span class="tape-strip" aria-hidden="true"></span>
-          <div class="postmark" aria-hidden="true">
-            <span>SMALL STEPS</span>
-            <strong>MIMO POST</strong>
-            <small id="postmarkMonth">2026.12</small>
+    <main class="px-5 pt-6 space-y-6">
+
+      <!-- ===================================== -->
+      <!-- 1. ホーム画面 (HOME)                  -->
+      <!-- ===================================== -->
+      <section id="view-home" class="space-y-6 view-fade">
+
+        <!-- ヘッダー -->
+        <header class="flex items-end justify-between border-b border-mimo-mocha/15 pb-3">
+          <div>
+            <div class="flex items-baseline gap-2">
+              <h1 class="font-serif italic font-semibold text-4xl leading-none tracking-tight text-mimo-mocha">mimo</h1>
+              <span class="font-en text-[10px] font-bold tracking-[0.16em] text-mimo-terracotta">VOL.02</span>
+            </div>
+            <p class="text-[11px] font-medium text-mimo-muted mt-1 tracking-wide">小さな頑張りを集める手帳</p>
           </div>
-          <p class="daily-note-tag">DAILY NOTE</p>
-          <p id="dailyMessage" class="daily-note-text">今日は少しだけでも十分。</p>
-        </article>
+          <div class="text-right">
+            <p class="font-en text-[9px] font-bold tracking-[0.16em] text-mimo-muted uppercase">TODAY</p>
+            <p id="header-date" class="font-en text-xs font-bold text-mimo-mocha mt-0.5">2026.12.26 SAT</p>
+          </div>
+        </header>
 
-        <!-- 2層構造の真鍮ゼムクリップ付きポイントカード -->
-        <section class="points-card-wrap" aria-label="現在のポイント">
-          <svg class="clip-back" viewBox="0 0 28 24" aria-hidden="true">
-            <path
-              d="M6 22 V9 A8 8 0 0 1 22 9 V22"
-              fill="none"
-              stroke="#B49363"
-              stroke-width="2.2"
-              stroke-linecap="round"
-            />
-          </svg>
+        <!-- DAILY NOTE（マステ＋消印スタンプ） -->
+        <div class="relative pt-3">
+          <div class="washi-tape w-24 h-[18px] absolute top-0.5 left-1/2 -translate-x-1/2 -rotate-2 z-20"></div>
+          <div class="bg-mimo-card border border-mimo-border shadow-paper px-5 py-6 relative overflow-hidden">
+            <!-- 消印スタンプ透かし -->
+            <svg class="w-24 h-24 absolute -right-4 -top-4 text-mimo-terracotta/25 pointer-events-none select-none rotate-[12deg]" viewBox="0 0 120 120" fill="none" stroke="currentColor">
+              <circle cx="60" cy="60" r="46" stroke-width="1.8" />
+              <circle cx="60" cy="60" r="37" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="16" y1="51" x2="104" y2="51" stroke-width="1.2" />
+              <line x1="16" y1="69" x2="104" y2="69" stroke-width="1.2" />
+              <text x="60" y="64" text-anchor="middle" font-size="10.5" font-family="DM Sans, sans-serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.08em">MIMO POST</text>
+              <text x="60" y="36" text-anchor="middle" font-size="7" font-family="DM Sans, sans-serif" fill="currentColor" stroke="none" letter-spacing="0.12em">SMALL STEPS</text>
+              <text x="60" y="88" text-anchor="middle" font-size="7.5" font-family="DM Sans, sans-serif" fill="currentColor" stroke="none" letter-spacing="0.1em">2026.12</text>
+            </svg>
 
-          <div class="points-card">
-            <div class="points-copy">
-              <span class="points-tag">TOTAL POINTS</span>
-              <p class="points-note">
-                頑張れなくてもマイナスになりません。<br />
-                小さな達成をひとつずつ。
+            <div class="relative z-10 text-center space-y-2">
+              <span class="kraft-tag inline-block text-[9px] font-bold px-2.5 py-0.5 uppercase">DAILY NOTE</span>
+              <p id="daily-message" class="text-[15px] font-medium text-mimo-mocha leading-relaxed pt-1">
+                今日は少しだけでも十分。
               </p>
             </div>
-            <div class="points-badge">
-              <strong id="homePoints">0</strong>
-              <span>pt</span>
+          </div>
+        </div>
+
+        <!-- TOTAL POINTS カード（小ぶりな2層構造ペーパークリップ） -->
+        <div class="relative pt-3 overflow-visible">
+          <!-- 後ろ層 z-index: 0（上アーチ） -->
+          <svg
+            class="absolute left-[22px] -top-[1px] w-[22px] h-[14px] pointer-events-none"
+            style="z-index: 0;"
+            viewBox="0 0 22 14"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path d="M4 13 V8.5 A7 7 0 0 1 18 8.5 V13" stroke="#A68966" stroke-width="2" stroke-linecap="round" />
+          </svg>
+
+          <!-- カード本体 z-index: 1 -->
+          <div class="stitched-card px-5 py-4 flex items-center justify-between gap-4">
+            <div class="pl-6">
+              <span class="kraft-tag inline-block text-[9px] font-bold px-2 py-0.5 mb-1.5">TOTAL POINTS</span>
+              <p class="text-[11px] text-mimo-muted leading-snug">
+                頑張れなくてもマイナスになりません。<br />小さな達成をひとつずつ。
+              </p>
+            </div>
+
+            <div class="shrink-0 w-[64px] h-[64px] bg-mimo-olive text-mimo-card flex flex-col items-center justify-center shadow-card">
+              <span id="home-points" class="font-en font-bold text-2xl leading-none">25</span>
+              <span class="font-en text-[10px] font-medium opacity-85 mt-1">pt</span>
             </div>
           </div>
 
-          <svg class="clip-front" viewBox="0 0 28 56" aria-hidden="true">
-            <path
-              d="M22 4 V42 A8 8 0 0 1 6 42 V16 A4.5 4.5 0 0 1 15 16 V36"
-              fill="none"
-              stroke="#C5A572"
-              stroke-width="2.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
+          <!-- 前層 z-index: 2（手前に重なるU字ループ） -->
+          <svg
+            class="absolute left-[22px] top-[12px] w-[22px] h-[36px] pointer-events-none"
+            style="z-index: 2; filter: drop-shadow(0px 1.5px 1.5px rgba(62, 51, 43, 0.22));"
+            viewBox="0 0 22 36"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path d="M18 0 V26.5 A6 6 0 0 1 6 26.5 V10" stroke="#A68966" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
-        </section>
-
-        <section class="section-block">
-          <div class="section-head">
-            <h2 class="section-title"><span class="diamond">◆</span> 今日のチャレンジ</h2>
-            <button type="button" class="link-btn" data-nav="challenges">一覧・編集 →</button>
-          </div>
-          <div id="homeChallenges" class="challenge-list"></div>
-        </section>
-
-        <section class="section-block">
-          <div class="section-head">
-            <h2 class="section-title">最近あつめたシール</h2>
-            <button type="button" class="tag-btn" data-nav="stickers">COLLECTION</button>
-          </div>
-          <div id="recentStickers" class="recent-stickers-grid"></div>
-        </section>
-      </section>
-
-      <!-- チャレンジ -->
-      <section id="view-challenges" class="view" aria-label="チャレンジ管理">
-        <div class="view-header">
-          <div>
-            <p class="view-kicker">CHALLENGES</p>
-            <h2 class="view-title">チャレンジ</h2>
-          </div>
-          <button type="button" id="openAddChallengeBtn" class="btn-primary">+ 追加</button>
-        </div>
-        <div id="allChallenges" class="challenge-list"></div>
-      </section>
-
-      <!-- 手帳・シール（図鑑＆ショップ） -->
-      <section id="view-stickers" class="view" aria-label="手帳・シール">
-        <div class="view-header">
-          <div>
-            <p class="view-kicker">STICKER BOOK &amp; SHOP</p>
-            <h2 class="view-title">手帳・シール</h2>
-          </div>
-          <span id="stickerCountBadge" class="count-pill">0 / 15 枚</span>
         </div>
 
-        <div class="segmented-tabs" role="tablist">
-          <button type="button" class="seg-btn active" data-sticker-tab="album" role="tab">
+        <!-- 今日のチャレンジ一覧 -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between border-b border-dashed border-mimo-mocha/25 pb-1.5">
+            <h2 class="text-sm font-bold text-mimo-mocha flex items-center gap-2 tracking-wide">
+              <span class="w-2 h-2 bg-mimo-terracotta inline-block rotate-45"></span>
+              今日のチャレンジ
+            </h2>
+            <button onclick="switchTab('challenges')" class="text-[11px] font-bold text-mimo-mauve hover:underline">
+              一覧・編集 →
+            </button>
+          </div>
+          <div id="home-challenge-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- 最近あつめたシール -->
+        <div class="space-y-2.5 pt-1">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-mimo-mocha tracking-wide">最近あつめたシール</h2>
+            <button onclick="switchTab('stickers')" class="kraft-tag text-[9px] font-bold px-2.5 py-0.5 hover:opacity-80">
+              ALBUM →
+            </button>
+          </div>
+          <div id="home-sticker-preview" class="grid grid-cols-4 gap-2"></div>
+        </div>
+
+      </section>
+
+      <!-- ===================================== -->
+      <!-- 2. チャレンジ画面 (CHALLENGES)        -->
+      <!-- ===================================== -->
+      <section id="view-challenges" class="hidden space-y-5 view-fade">
+        <header class="flex items-end justify-between border-b border-mimo-mocha/15 pb-3">
+          <div>
+            <p class="font-en text-[10px] font-bold tracking-[0.16em] text-mimo-olive uppercase">Challenges</p>
+            <h1 class="text-xl font-bold text-mimo-mocha mt-0.5">チャレンジ管理</h1>
+          </div>
+          <button onclick="openChallengeModal()" class="bg-mimo-mocha text-mimo-card text-xs font-bold px-4 py-2.5 shadow-card hover:bg-mimo-olive active:scale-95 transition flex items-center gap-1.5">
+            <span>＋</span> 追加する
+          </button>
+        </header>
+
+        <div class="flex gap-2">
+          <button id="filter-active" onclick="setChallengeFilter('active')" class="text-xs font-bold px-4 py-1.5 border transition bg-mimo-mocha text-mimo-card border-mimo-mocha">
+            取り組み中
+          </button>
+          <button id="filter-paused" onclick="setChallengeFilter('paused')" class="text-xs font-bold px-4 py-1.5 border transition bg-mimo-card text-mimo-muted border-mimo-border">
+            お休み中
+          </button>
+        </div>
+
+        <div id="all-challenge-list" class="space-y-3"></div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- 3. 手帳・シール画面 (ALBUM & SHOP)    -->
+      <!-- ===================================== -->
+      <section id="view-stickers" class="hidden space-y-5 view-fade">
+        <header class="flex items-end justify-between border-b border-mimo-mocha/15 pb-3">
+          <div>
+            <p class="font-en text-[10px] font-bold tracking-[0.16em] text-mimo-mauve uppercase">Notebook & Shop</p>
+            <h1 class="text-xl font-bold text-mimo-mocha mt-0.5">手帳・シール</h1>
+          </div>
+          <span class="kraft-tag text-[10px] font-bold px-2.5 py-1">
+            <span id="sticker-owned-count">0</span> / <span id="sticker-total-count">0</span> 枚
+          </span>
+        </header>
+
+        <!-- サブタブ -->
+        <div class="grid grid-cols-2 border border-mimo-mocha bg-mimo-card">
+          <button id="subtab-album" onclick="setStickerSubTab('album')" class="py-2 text-xs font-bold transition bg-mimo-mocha text-mimo-card">
             あつめた図鑑
           </button>
-          <button type="button" class="seg-btn" data-sticker-tab="shop" role="tab">
+          <button id="subtab-shop" onclick="setStickerSubTab('shop')" class="py-2 text-xs font-bold transition text-mimo-muted">
             シール交換ショップ
           </button>
         </div>
 
-        <div id="categoryFilterBar" class="category-bar"></div>
+        <!-- カテゴリ絞り込み -->
+        <div id="sticker-category-bar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
 
-        <!-- 図鑑 -->
-        <div id="stickerAlbumPanel">
-          <div id="albumGrid" class="album-grid"></div>
+        <!-- A. あつめた図鑑 -->
+        <div id="panel-album" class="space-y-3">
+          <div class="relative pt-2">
+            <div class="washi-tape w-20 h-4 absolute top-0 left-6 -rotate-2 z-10"></div>
+            <div class="bg-mimo-card border border-mimo-border shadow-paper p-4">
+              <div class="flex items-center justify-between mb-3 pb-2 border-b border-dashed border-mimo-border">
+                <span class="font-serif italic font-semibold text-lg text-mimo-mocha leading-none">My Collection</span>
+                <span class="text-[10px] text-mimo-muted">あつめた大切なシール帳</span>
+              </div>
+              <div id="album-grid" class="grid grid-cols-3 gap-3"></div>
+            </div>
+          </div>
+          <p class="text-[10px] text-mimo-muted text-center">
+            ※今後、images/ フォルダに透過PNGシールを追加するとそのまま表示できます
+          </p>
         </div>
 
-        <!-- ショップ -->
-        <div id="stickerShopPanel" class="hidden">
-          <div class="shop-banner">
-            <div class="awning" aria-hidden="true">
-              <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-              <span></span><span></span><span></span><span></span><span></span><span></span>
+        <!-- B. シール交換ショップ -->
+        <div id="panel-shop" class="hidden space-y-4">
+          <div class="shadow-paper overflow-hidden border border-mimo-border bg-mimo-card">
+            <!-- 13本の縦長スカラップひさし -->
+            <div class="shop-awning" aria-hidden="true">
+              <div class="awning-stripe terracotta"></div>
+              <div class="awning-stripe ivory"></div>
+              <div class="awning-stripe terracotta"></div>
+              <div class="awning-stripe ivory"></div>
+              <div class="awning-stripe terracotta"></div>
+              <div class="awning-stripe ivory"></div>
+              <div class="awning-stripe terracotta"></div>
+              <div class="awning-stripe ivory"></div>
+              <div class="awning-stripe terracotta"></div>
+              <div class="awning-stripe ivory"></div>
+              <div class="awning-stripe terracotta"></div>
+              <div class="awning-stripe ivory"></div>
+              <div class="awning-stripe terracotta"></div>
             </div>
-            <div class="shop-banner-body">
-              <div class="shop-copy">
-                <h3 class="shop-title">Sticker Shop</h3>
-                <p class="shop-sub">ポイントでお気に入りをお迎えしよう</p>
+
+            <div class="px-4 py-3 flex items-center justify-between relative">
+              <div>
+                <p class="font-serif italic font-bold text-2xl leading-none text-mimo-mocha tracking-tight">Sticker Shop</p>
+                <p class="text-[10px] text-mimo-muted mt-1">ポイントでお気に入りをお迎えしよう</p>
               </div>
 
-              <!-- 2点吊り下げフラットOPEN看板 -->
-              <svg class="open-sign" viewBox="0 0 112 72" aria-label="OPEN">
-                <line x1="56" y1="9" x2="22" y2="30" stroke="#B8AFA3" stroke-width="2" stroke-linecap="round" />
-                <line x1="56" y1="9" x2="90" y2="30" stroke="#B8AFA3" stroke-width="2" stroke-linecap="round" />
-                <circle cx="56" cy="9" r="4.5" fill="#B8AFA3" />
-                <g transform="rotate(-2.5 56 48)">
-                  <rect x="10" y="28" width="92" height="38" rx="4" fill="#5E6A52" />
-                  <rect
-                    x="15"
-                    y="33"
-                    width="82"
-                    height="28"
-                    rx="2"
-                    fill="none"
-                    stroke="#EFEAE2"
-                    stroke-width="1.2"
-                    stroke-dasharray="4 4"
-                  />
-                  <text
-                    x="56"
-                    y="53"
-                    text-anchor="middle"
-                    fill="#FBF8F3"
-                    font-family="'DM Sans', sans-serif"
-                    font-size="16"
-                    font-weight="700"
-                    letter-spacing="3"
-                  >
-                    OPEN
-                  </text>
+              <!-- 2点吊り下げ「OPEN」看板（フラット・縁線なし・ベージュ寄りグレーの紐とピン） -->
+              <svg class="w-[74px] h-[54px] shrink-0 overflow-visible" viewBox="0 0 74 54" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="OPEN">
+                <!-- 看板の背面にしっかり食い込むベージュグレーの紐 -->
+                <line x1="37" y1="8" x2="18" y2="27" stroke="#B8AFA3" stroke-width="1.2" stroke-linecap="round" />
+                <line x1="37" y1="8" x2="56" y2="27" stroke="#B8AFA3" stroke-width="1.2" stroke-linecap="round" />
+                <!-- 縁線なしのフラットな丸いピン -->
+                <circle cx="37" cy="8" r="2.8" fill="#B8AFA3" />
+                <!-- フラットなオリーブグリーンの看板 -->
+                <g transform="rotate(2.5 37 35)">
+                  <rect x="8" y="22" width="58" height="26" rx="1.5" fill="#5E6A52" />
+                  <rect x="11" y="25" width="52" height="20" rx="0.5" fill="none" stroke="#FAF6EE" stroke-width="0.6" stroke-opacity="0.45" stroke-dasharray="2 2" />
+                  <text x="37" y="39" text-anchor="middle" fill="#FAF6EE" font-family="DM Sans, sans-serif" font-size="11" font-weight="700" letter-spacing="0.14em">OPEN</text>
                 </g>
               </svg>
             </div>
-            <div class="shop-meta-bar">
-              <span><strong id="shopPoints">0</strong> pt 使えます</span>
-              <label class="checkbox-label">
-                <input type="checkbox" id="unownedOnlyCheckbox" />
-                <span>未所持のみ表示</span>
+
+            <!-- 所持ポイント＆未所持のみフィルター -->
+            <div class="bg-mimo-bg/80 border-t border-dashed border-mimo-border px-4 py-2.5 flex items-center justify-between gap-2">
+              <div class="text-xs font-bold text-mimo-olive flex items-center gap-1.5">
+                <span class="font-en text-sm"><span id="shop-points">25</span> pt</span>
+                <span class="text-[10px] text-mimo-muted font-normal">使えます</span>
+              </div>
+              <label class="flex items-center gap-1.5 text-[11px] font-bold text-mimo-mocha cursor-pointer select-none">
+                <input id="shop-unowned-only" type="checkbox" onchange="renderStickers()" class="accent-[#5E6A52] w-3.5 h-3.5" />
+                未所持のみ表示
               </label>
             </div>
           </div>
 
-          <div id="shopGrid" class="shop-grid"></div>
+          <div id="shop-grid" class="grid grid-cols-2 gap-3"></div>
         </div>
       </section>
 
-      <!-- ごほうび -->
-      <section id="view-rewards" class="view" aria-label="ごほうび">
-        <div class="view-header">
+      <!-- ===================================== -->
+      <!-- 4. ごほうび＆チケット画面 (REWARDS)   -->
+      <!-- ===================================== -->
+      <section id="view-rewards" class="hidden space-y-6 view-fade">
+        <header class="flex items-end justify-between border-b border-mimo-mocha/15 pb-3">
           <div>
-            <p class="view-kicker">REWARDS &amp; TICKETS</p>
-            <h2 class="view-title">ごほうび</h2>
+            <p class="font-en text-[10px] font-bold tracking-[0.16em] text-mimo-terracotta uppercase">Rewards & Tickets</p>
+            <h1 class="text-xl font-bold text-mimo-mocha mt-0.5">ごほうび</h1>
           </div>
-          <button type="button" id="openAddRewardBtn" class="btn-primary">+ 登録</button>
+          <button onclick="openRewardModal()" class="bg-mimo-mocha text-mimo-card text-xs font-bold px-3.5 py-2 shadow-card hover:bg-mimo-olive transition">
+            ＋ 登録
+          </button>
+        </header>
+
+        <!-- ポイント残高 -->
+        <div class="stitched-card px-5 py-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-mimo-mocha">現在使えるポイント</p>
+            <p class="text-[10px] text-mimo-muted mt-0.5">交換するとごほうびチケットが届きます</p>
+          </div>
+          <p class="font-en font-bold text-2xl text-mimo-olive"><span id="rewards-points">25</span> <span class="text-xs">pt</span></p>
         </div>
 
-        <div class="points-card compact">
-          <div class="points-copy">
-            <span class="points-tag">AVAILABLE POINTS</span>
-            <p class="points-note">交換するとごほうびチケットが届きます</p>
-          </div>
-          <div class="points-badge">
-            <strong id="rewardPoints">0</strong>
-            <span>pt</span>
-          </div>
+        <!-- ごほうびリスト -->
+        <div class="space-y-2.5">
+          <h2 class="text-sm font-bold text-mimo-mocha flex items-center gap-2 tracking-wide">
+            <span class="w-2 h-2 bg-mimo-terracotta inline-block rotate-45"></span>
+            ごほうびリスト（交換する）
+          </h2>
+          <div id="rewards-list" class="space-y-2.5"></div>
         </div>
 
-        <section class="section-block">
-          <h3 class="section-title"><span class="diamond">◆</span> ごほうびリスト（交換する）</h3>
-          <div id="rewardList" class="reward-list"></div>
-        </section>
-
-        <section class="section-block">
-          <div class="section-head">
-            <h3 class="section-title">チケットホルダー</h3>
-            <span id="unusedTicketCount" class="accent-note">未使用 0枚</span>
+        <!-- チケットホルダー -->
+        <div class="space-y-3 pt-2 border-t border-dashed border-mimo-mocha/25">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-mimo-mocha tracking-wide">チケットホルダー</h2>
+            <span class="font-en text-[10px] font-bold text-mimo-terracotta">
+              未使用 <span id="unused-ticket-count">0</span> 枚
+            </span>
           </div>
 
-          <div class="segmented-tabs" role="tablist">
-            <button type="button" class="seg-btn active" data-ticket-tab="unused" role="tab">未使用</button>
-            <button type="button" class="seg-btn" data-ticket-tab="used" role="tab">使用済み</button>
+          <div class="grid grid-cols-2 border border-mimo-mocha bg-mimo-card">
+            <button id="ticket-tab-unused" onclick="setTicketTab('unused')" class="py-1.5 text-xs font-bold transition bg-mimo-mocha text-mimo-card">
+              未使用
+            </button>
+            <button id="ticket-tab-used" onclick="setTicketTab('used')" class="py-1.5 text-xs font-bold transition text-mimo-muted">
+              使用済み
+            </button>
           </div>
 
-          <div id="ticketList" class="ticket-list"></div>
-        </section>
+          <div id="ticket-holder-list" class="space-y-3"></div>
+        </div>
       </section>
+
     </main>
 
-    <!-- 下部固定ナビゲーション -->
-    <nav class="bottom-nav" aria-label="メインメニュー">
-      <button type="button" class="nav-item active" data-nav="home">
-        <span class="nav-icon" aria-hidden="true">⌂</span>
-        <span>ホーム</span>
+    <!-- 固定ボトムナビゲーション（4タブ） -->
+    <nav class="fixed-bottom-nav px-1.5 pt-2 pb-2 flex justify-around items-center">
+      <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center gap-1 w-[78px] py-1 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z" />
+        </svg>
+        <span class="text-[10px] font-bold tracking-wide">ホーム</span>
       </button>
-      <button type="button" class="nav-item" data-nav="challenges">
-        <span class="nav-icon" aria-hidden="true">◎</span>
-        <span>チャレンジ</span>
+
+      <button onclick="switchTab('challenges')" data-tab="challenges" class="nav-btn flex flex-col items-center gap-1 w-[78px] py-1 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span class="text-[10px] font-bold tracking-wide">チャレンジ</span>
       </button>
-      <button type="button" class="nav-item" data-nav="stickers">
-        <span class="nav-icon" aria-hidden="true">📖</span>
-        <span>手帳・シール</span>
+
+      <button onclick="switchTab('stickers')" data-tab="stickers" class="nav-btn flex flex-col items-center gap-1 w-[78px] py-1 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        <span class="text-[10px] font-bold tracking-wide">手帳・シール</span>
       </button>
-      <button type="button" class="nav-item" data-nav="rewards">
-        <span class="nav-icon" aria-hidden="true">🎟</span>
-        <span>ごほうび</span>
+
+      <button onclick="switchTab('rewards')" data-tab="rewards" class="nav-btn flex flex-col items-center gap-1 w-[78px] py-1 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 12v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8m16 0H4m16 0l-1.5-4.5A2 2 0 0016.6 6H7.4a2 2 0 00-1.9 1.5L4 12m8-6v16m0-16C12 3.5 9.5 2 8 3.5S9.5 6 12 6zm0 0c0-2.5 2.5-4 4-2.5S14.5 6 12 6z" />
+        </svg>
+        <span class="text-[10px] font-bold tracking-wide">ごほうび</span>
       </button>
     </nav>
-  </div>
 
-  <!-- チャレンジ追加・編集モーダル -->
-  <div id="challengeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <h3 id="challengeModalTitle" class="modal-title">チャレンジを追加</h3>
-      <form id="challengeForm" class="form-stack">
-        <input type="hidden" id="challengeIdInput" />
-        <label class="field">
-          <span>タイトル</span>
-          <input type="text" id="challengeTitleInput" required placeholder="例：深呼吸を3回する" />
-        </label>
-        <label class="field">
-          <span>ひとことメモ</span>
-          <input type="text" id="challengeNoteInput" placeholder="例：できたら花丸" />
-        </label>
-        <div class="field-row">
-          <label class="field">
-            <span>頻度</span>
-            <select id="challengeFreqInput">
-              <option value="毎日">毎日</option>
-              <option value="週に数回">週に数回</option>
-              <option value="不定期">不定期</option>
-              <option value="一度だけ">一度だけ</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>ポイント</span>
-            <input type="number" id="challengePointsInput" min="1" max="200" value="10" required />
-          </label>
-        </div>
-        <div class="modal-actions">
-          <button type="button" class="btn-secondary" data-close-modal="challengeModal">キャンセル</button>
-          <button type="submit" class="btn-primary">保存する</button>
-        </div>
-      </form>
-    </div>
-  </div>
+    <!-- ===================================== -->
+    <!-- モーダル群                            -->
+    <!-- ===================================== -->
 
-  <!-- ごほうび追加モーダル -->
-  <div id="rewardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <h3 class="modal-title">ごほうびを登録</h3>
-      <form id="rewardForm" class="form-stack">
-        <label class="field">
-          <span>ごほうびの内容</span>
-          <input type="text" id="rewardTitleInput" required placeholder="例：お気に入りの紅茶を淹れる" />
-        </label>
-        <label class="field">
-          <span>メモ</span>
-          <input type="text" id="rewardNoteInput" placeholder="例：休日の午後に" />
-        </label>
-        <label class="field">
-          <span>必要ポイント</span>
-          <input type="number" id="rewardCostInput" min="5" max="1000" value="25" required />
-        </label>
-        <div class="modal-actions">
-          <button type="button" class="btn-secondary" data-close-modal="rewardModal">キャンセル</button>
-          <button type="submit" class="btn-primary">登録する</button>
-        </div>
-      </form>
-    </div>
-  </div>
+    <!-- 1. 英国風チケット発行モーダル -->
+    <div id="ticket-issue-modal" class="hidden fixed inset-0 bg-mimo-mocha/55 backdrop-blur-[2px] z-[200] flex items-center justify-center p-5">
+      <div class="w-full max-w-[360px] space-y-5 text-center animate-ticket-reveal">
+        <p class="text-xs font-bold tracking-widest text-mimo-card uppercase">Ticket Issued!</p>
 
-  <!-- シール獲得演出モーダル -->
-  <div id="stickerRewardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-card center">
-      <p class="modal-kicker">NEW STICKER</p>
-      <div id="rewardStickerPreview" class="reward-sticker-circle"></div>
-      <h3 id="rewardStickerName" class="modal-title"></h3>
-      <p id="rewardStickerMessage" class="modal-sub"></p>
-      <button type="button" class="btn-primary full-width" data-close-modal="stickerRewardModal">うれしい！</button>
-    </div>
-  </div>
+        <div class="svg-ticket-container">
+          <!-- 左右の正円半円アーチ縁線（固定サイズ 14x26） -->
+          <svg class="ticket-notch-arc left" viewBox="0 0 14 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M 1 1 A 12 12 0 0 1 1 25" stroke="#C87F65" stroke-width="1.5" />
+          </svg>
+          <svg class="ticket-notch-arc right" viewBox="0 0 14 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M 13 1 A 12 12 0 0 0 13 25" stroke="#C87F65" stroke-width="1.5" />
+          </svg>
 
-  <!-- チケット発行演出モーダル（正円透過＋SVG縁線） -->
-  <div id="ticketIssuedModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-card transparent-stage">
-      <p class="issued-kicker">TICKET ISSUED!</p>
-      <div class="ticket-surface is-issued">
-        <svg class="ticket-arc left" viewBox="0 0 14 26" aria-hidden="true">
-          <path d="M 0 1 A 12 12 0 0 1 0 25" fill="none" stroke="#C87F65" stroke-width="2" />
-        </svg>
-        <svg class="ticket-arc right" viewBox="0 0 14 26" aria-hidden="true">
-          <path d="M 14 1 A 12 12 0 0 0 14 25" fill="none" stroke="#C87F65" stroke-width="2" />
-        </svg>
-        <div class="ticket-inner">
-          <div class="ticket-top">
-            <span>ADMIT ONE</span>
-            <span id="issuedTicketNo">NO. 0001</span>
+          <!-- 透過マスクされたチケット本体 -->
+          <div class="ticket-body relative z-10 px-6 py-5 text-left">
+            <div class="border border-dashed border-mimo-terracotta/60 p-4 space-y-3">
+              <div class="flex items-center justify-between border-b border-mimo-terracotta/30 pb-2">
+                <span class="font-en text-[10px] font-bold tracking-[0.2em] text-mimo-terracotta">ADMIT ONE</span>
+                <span id="issued-ticket-serial" class="font-en text-[10px] font-bold text-mimo-muted">NO. 0001</span>
+              </div>
+              <div class="text-center py-2">
+                <p class="font-serif italic font-semibold text-xs tracking-[0.14em] text-mimo-olive uppercase">Mimo Reward Ticket</p>
+                <p id="issued-ticket-title" class="text-lg font-bold text-mimo-mocha mt-1.5 leading-snug"></p>
+              </div>
+              <div class="flex items-center justify-between text-[10px] text-mimo-muted pt-2 border-t border-mimo-terracotta/30">
+                <span>発行日: <span id="issued-ticket-date" class="font-en font-bold"></span></span>
+                <span class="font-en font-bold text-mimo-olive">VALID</span>
+              </div>
+            </div>
           </div>
-          <p class="ticket-brand">MIMO REWARD TICKET</p>
-          <h3 id="issuedTicketTitle" class="ticket-title"></h3>
-          <div class="ticket-bottom">
-            <span id="issuedTicketDate">発行日: 2026.12.26</span>
-            <span>VALID</span>
+        </div>
+
+        <p class="text-xs text-mimo-card/90 leading-relaxed">
+          「チケットホルダー」に保管されました。<br />ごほうびを楽しみたい時に「使用する」を押してね。
+        </p>
+
+        <button onclick="closeTicketIssueModal()" class="bg-mimo-card text-mimo-mocha text-xs font-bold px-8 py-3 shadow-card hover:bg-mimo-kraft transition">
+          たいせつにしまっておく
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. ランダムシール獲得モーダル -->
+    <div id="sticker-award-modal" class="hidden fixed inset-0 bg-mimo-mocha/50 backdrop-blur-[1px] z-[200] flex items-center justify-center p-6">
+      <div class="bg-mimo-card w-full max-w-[320px] border-2 border-mimo-mocha shadow-2xl p-6 text-center space-y-4 animate-stamp">
+        <p class="font-en text-[10px] font-bold tracking-[0.18em] text-mimo-terracotta uppercase">New Sticker!</p>
+        <div class="w-20 h-20 mx-auto rounded-full sticker-diecut flex items-center justify-center text-4xl" id="awarded-sticker-icon">🌼</div>
+        <div>
+          <p class="text-base font-bold text-mimo-mocha" id="awarded-sticker-name">マーガレット</p>
+          <p class="text-[11px] text-mimo-muted mt-1">チャレンジ達成のごほうびに<br />新しいシールが届きました！</p>
+        </div>
+        <button onclick="closeStickerAwardModal()" class="w-full bg-mimo-mocha text-mimo-card text-xs font-bold py-2.5">
+          やったね！受け取る
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. チャレンジ追加・編集モーダル -->
+    <div id="challenge-modal" class="hidden fixed inset-0 bg-mimo-mocha/45 backdrop-blur-[1px] z-[200] flex items-end justify-center p-4">
+      <div class="bg-mimo-card w-full max-w-[440px] border-2 border-mimo-mocha shadow-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-dashed border-mimo-border pb-2.5">
+          <h3 id="challenge-modal-title" class="text-base font-bold text-mimo-mocha">チャレンジを追加</h3>
+          <button onclick="closeChallengeModal()" class="text-mimo-muted text-lg px-1">✕</button>
+        </div>
+        <form onsubmit="saveChallenge(event)" class="space-y-3.5">
+          <input type="hidden" id="edit-challenge-id" />
+          <div>
+            <label class="block text-xs font-bold text-mimo-mocha mb-1">タイトル</label>
+            <input id="input-c-title" type="text" required placeholder="例：白湯を飲む、机の上を少し片付ける" class="w-full bg-mimo-bg border border-mimo-border px-3.5 py-2.5 text-sm text-mimo-mocha focus:outline-none focus:border-mimo-mocha" />
           </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-mimo-mocha mb-1">頻度</label>
+              <select id="input-c-freq" class="w-full bg-mimo-bg border border-mimo-border px-3 py-2.5 text-sm text-mimo-mocha">
+                <option value="毎日">毎日</option>
+                <option value="週に数回">週に数回</option>
+                <option value="不定期">不定期</option>
+                <option value="1回だけ">1回だけ</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-mimo-mocha mb-1">獲得ポイント</label>
+              <select id="input-c-points" class="w-full bg-mimo-bg border border-mimo-border px-3 py-2.5 text-sm font-en text-mimo-mocha">
+                <option value="5">+5 pt（やさしい）</option>
+                <option value="10" selected>+10 pt（ふつう）</option>
+                <option value="20">+20 pt（がんばり）</option>
+                <option value="30">+30 pt（とびきり）</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-mimo-mocha mb-1">やさしいメモ（任意）</label>
+            <input id="input-c-note" type="text" placeholder="例：一口だけでもOK" class="w-full bg-mimo-bg border border-mimo-border px-3.5 py-2 text-xs text-mimo-mocha" />
+          </div>
+          <div class="flex gap-2.5 pt-2">
+            <button type="button" onclick="closeChallengeModal()" class="flex-1 bg-mimo-bg border border-mimo-border text-mimo-muted text-xs font-bold py-2.5">キャンセル</button>
+            <button type="submit" class="flex-1 bg-mimo-mocha text-mimo-card text-xs font-bold py-2.5">保存する</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 4. ごほうび追加モーダル -->
+    <div id="reward-modal" class="hidden fixed inset-0 bg-mimo-mocha/45 backdrop-blur-[1px] z-[200] flex items-end justify-center p-4">
+      <div class="bg-mimo-card w-full max-w-[440px] border-2 border-mimo-mocha shadow-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-dashed border-mimo-border pb-2.5">
+          <h3 class="text-base font-bold text-mimo-mocha">ごほうびを登録</h3>
+          <button onclick="closeRewardModal()" class="text-mimo-muted text-lg px-1">✕</button>
+        </div>
+        <form onsubmit="saveReward(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-mimo-mocha mb-1">ごほうびの内容</label>
+            <input id="input-r-title" type="text" required placeholder="例：好きなお菓子を1つ買う" class="w-full bg-mimo-bg border border-mimo-border px-3.5 py-2.5 text-sm text-mimo-mocha" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-mimo-mocha mb-1">必要ポイント</label>
+            <input id="input-r-cost" type="number" min="5" step="5" value="30" required class="w-full bg-mimo-bg border border-mimo-border px-3.5 py-2.5 text-sm font-en text-mimo-mocha" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-mimo-mocha mb-1">メモ（任意）</label>
+            <input id="input-r-note" type="text" placeholder="例：コンビニの季節スイーツでも◎" class="w-full bg-mimo-bg border border-mimo-border px-3.5 py-2 text-xs text-mimo-mocha" />
+          </div>
+          <div class="flex gap-2.5 pt-2">
+            <button type="button" onclick="closeRewardModal()" class="flex-1 bg-mimo-bg border border-mimo-border text-mimo-muted text-xs font-bold py-2.5">キャンセル</button>
+            <button type="submit" class="flex-1 bg-mimo-mocha text-mimo-card text-xs font-bold py-2.5">登録する</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 5. 削除確認モーダル -->
+    <div id="delete-modal" class="hidden fixed inset-0 bg-mimo-mocha/45 backdrop-blur-[1px] z-[210] flex items-center justify-center p-6">
+      <div class="bg-mimo-card w-full max-w-[320px] border-2 border-mimo-mocha shadow-2xl p-5 text-center space-y-4">
+        <p class="text-sm font-bold text-mimo-mocha">このチャレンジを削除しますか？</p>
+        <p class="text-xs text-mimo-muted">これまでに貯めたポイントは減りませんのでご安心ください。</p>
+        <div class="flex gap-2.5">
+          <button onclick="closeDeleteModal()" class="flex-1 bg-mimo-bg border border-mimo-border text-mimo-muted text-xs font-bold py-2.5">やめておく</button>
+          <button onclick="confirmDeleteChallenge()" class="flex-1 bg-mimo-terracotta text-mimo-card text-xs font-bold py-2.5">削除する</button>
         </div>
       </div>
-      <p class="issued-note">
-        「チケットホルダー」に保管されました。<br />
-        ごほうびを楽しみたい時に「使用する」を押してね。
-      </p>
-      <button type="button" class="btn-secondary full-width" data-close-modal="ticketIssuedModal">
-        たいせつにしまっておく
-      </button>
     </div>
-  </div>
 
-  <!-- トースト通知 -->
-  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
 
   <script src="js/storage.js"></script>
   <script src="js/main.js"></script>
