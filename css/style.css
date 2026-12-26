@@ -1,0 +1,1015 @@
+:root {
+  --bg-grid: #F4EFE6;
+  --grid-line: rgba(145, 130, 112, 0.14);
+  --surface: #FBF8F3;
+  --surface-soft: #EFEAE2;
+  --ink: #3B322C;
+  --ink-muted: #7A6E63;
+  --olive: #5E6A52;
+  --olive-dark: #495340;
+  --terracotta: #C87F65;
+  --mauve: #9E6B73;
+  --brass: #C5A572;
+  --border: #DED5C8;
+  --nav-height: 70px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-grid);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font-family: "Zen Kaku Gothic New", "DM Sans", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.app-shell {
+  max-width: 480px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 20px 18px calc(var(--nav-height) + env(safe-area-inset-bottom) + 28px);
+}
+
+/* ヘッダー */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+
+.brand-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.brand-logo {
+  margin: 0;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.brand-vol {
+  font-family: "DM Sans", sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+}
+
+.brand-sub {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.date-block {
+  text-align: right;
+}
+
+.date-label {
+  display: block;
+  font-family: "DM Sans", sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--ink-muted);
+}
+
+.date-value {
+  font-family: "DM Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* ビュー切り替え */
+.view {
+  display: none;
+}
+
+.view.active {
+  display: block;
+}
+
+.view-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 18px;
+}
+
+.view-kicker {
+  margin: 0 0 2px;
+  font-family: "DM Sans", sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--ink-muted);
+}
+
+.view-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.count-pill {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* DAILY NOTE */
+.daily-note-card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 26px 20px 24px;
+  margin-bottom: 22px;
+  overflow: hidden;
+  text-align: center;
+}
+
+.tape-strip {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 96px;
+  height: 22px;
+  transform: translateX(-50%) rotate(-2deg);
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(94, 106, 82, 0.55),
+    rgba(94, 106, 82, 0.55) 6px,
+    rgba(130, 144, 118, 0.35) 6px,
+    rgba(130, 144, 118, 0.35) 12px
+  );
+}
+
+.postmark {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 78px;
+  height: 78px;
+  border: 1.5px dashed rgba(200, 127, 101, 0.35);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(16deg);
+  color: rgba(200, 127, 101, 0.5);
+  font-family: "DM Sans", sans-serif;
+  pointer-events: none;
+}
+
+.postmark span,
+.postmark small {
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+
+.postmark strong {
+  font-size: 9px;
+  margin: 2px 0;
+}
+
+.daily-note-tag {
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 3px 10px;
+  background: #E8DFD3;
+  color: var(--ink-muted);
+  font-family: "DM Sans", sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+}
+
+.daily-note-text {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.65;
+}
+
+/* ポイントカード＋2層ゼムクリップ */
+.points-card-wrap {
+  position: relative;
+  margin-bottom: 24px;
+}
+
+.clip-back {
+  position: absolute;
+  top: -12px;
+  left: 22px;
+  width: 24px;
+  height: 20px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.clip-front {
+  position: absolute;
+  top: 2px;
+  left: 22px;
+  width: 24px;
+  height: 46px;
+  z-index: 2;
+  filter: drop-shadow(0 2px 2px rgba(59, 50, 44, 0.16));
+  pointer-events: none;
+}
+
+.points-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  background: var(--surface);
+  border: 1.5px dashed #C7B9A8;
+  padding: 18px 18px 18px 54px;
+}
+
+.points-card.compact {
+  padding: 16px 18px;
+  margin-bottom: 20px;
+}
+
+.points-tag {
+  display: inline-block;
+  background: #E8DFD3;
+  color: var(--ink);
+  font-family: "DM Sans", sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 3px 8px;
+}
+
+.points-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+
+.points-badge {
+  min-width: 72px;
+  background: var(--olive);
+  color: #FBF8F3;
+  text-align: center;
+  padding: 12px 14px;
+}
+
+.points-badge strong {
+  display: block;
+  font-family: "DM Sans", sans-serif;
+  font-size: 26px;
+  line-height: 1.05;
+}
+
+.points-badge span {
+  font-size: 11px;
+  opacity: 0.9;
+}
+
+/* セクション */
+.section-block {
+  margin-bottom: 24px;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.section-title {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.section-head .section-title {
+  margin-bottom: 0;
+}
+
+.diamond {
+  color: var(--terracotta);
+  margin-right: 4px;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  color: var(--ink-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.tag-btn {
+  background: #E8DFD3;
+  border: none;
+  color: var(--ink);
+  font-family: "DM Sans", sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+.accent-note {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--terracotta);
+}
+
+/* チャレンジ一覧 */
+.challenge-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.challenge-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 14px 16px;
+}
+
+.challenge-card.paused {
+  opacity: 0.6;
+}
+
+.challenge-title {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.challenge-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.freq-chip {
+  background: #E8DFD3;
+  color: var(--ink);
+  padding: 2px 7px;
+  font-size: 11px;
+}
+
+.challenge-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-done {
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.btn-done.done {
+  background: var(--olive);
+  border-color: var(--olive);
+  color: #FBF8F3;
+}
+
+.btn-mini {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  color: var(--ink-muted);
+  font-size: 11px;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+
+/* 最近あつめたシール */
+.recent-stickers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.mini-sticker-card {
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  padding: 12px 8px;
+  text-align: center;
+}
+
+.mini-sticker-art {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.mini-sticker-name {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+/* セグメントタブ */
+.segmented-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--ink);
+  background: var(--surface);
+  margin-bottom: 14px;
+}
+
+.seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  padding: 10px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.seg-btn.active {
+  background: var(--ink);
+  color: #FBF8F3;
+}
+
+.category-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 16px;
+  scrollbar-width: none;
+}
+
+.category-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.cat-btn {
+  flex-shrink: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  font-size: 12px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.cat-btn.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #FBF8F3;
+}
+
+/* 図鑑 */
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.album-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 14px 8px;
+  text-align: center;
+}
+
+.album-card.locked {
+  opacity: 0.48;
+  border-style: dashed;
+}
+
+.album-art {
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+.album-name {
+  margin: 8px 0 2px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.album-cat {
+  font-size: 10px;
+  color: var(--ink-muted);
+}
+
+/* シール交換ショップ */
+.shop-banner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.awning {
+  display: flex;
+  height: 36px;
+}
+
+.awning span {
+  flex: 1;
+  border-bottom-left-radius: 50%;
+  border-bottom-right-radius: 50%;
+}
+
+.awning span:nth-child(odd) {
+  background: var(--terracotta);
+}
+
+.awning span:nth-child(even) {
+  background: #FBF8F3;
+}
+
+.shop-banner-body {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px 10px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.shop-title {
+  margin: 0;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 28px;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.shop-sub {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.open-sign {
+  width: 96px;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.shop-meta-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.shop-card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 16px 12px 14px;
+  text-align: center;
+}
+
+.price-tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: #E8DFD3;
+  color: var(--ink);
+  font-family: "DM Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+}
+
+.shop-art-wrap {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  margin: 14px auto 8px;
+  border-radius: 50%;
+  background: var(--surface-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+}
+
+.sold-stamp {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-12deg);
+  border: 1.5px solid var(--terracotta);
+  background: rgba(251, 248, 243, 0.88);
+  color: var(--terracotta);
+  font-family: "DM Sans", sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.shop-name {
+  margin: 4px 0 2px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.shop-cat {
+  margin: 0 0 10px;
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.btn-buy {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: #FBF8F3;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-buy:disabled {
+  background: var(--surface-soft);
+  border-color: var(--border);
+  color: var(--ink-muted);
+  cursor: default;
+}
+
+/* ごほうび＆チケット */
+.reward-list,
+.ticket-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.reward-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 14px 16px;
+}
+
+.reward-title {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.reward-meta {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.ticket-surface {
+  position: relative;
+  background: #FBF8F3;
+  padding: 0 12px;
+  -webkit-mask-image:
+    radial-gradient(circle 12px at 0 50%, transparent 11.5px, #000 12px),
+    radial-gradient(circle 12px at 100% 50%, transparent 11.5px, #000 12px);
+  mask-image:
+    radial-gradient(circle 12px at 0 50%, transparent 11.5px, #000 12px),
+    radial-gradient(circle 12px at 100% 50%, transparent 11.5px, #000 12px);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.ticket-surface.is-used {
+  background: #F4EFE6;
+}
+
+.ticket-arc {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 26px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.ticket-arc.left {
+  left: 0;
+}
+
+.ticket-arc.right {
+  right: 0;
+}
+
+.ticket-inner {
+  border-top: 2px solid var(--terracotta);
+  border-bottom: 2px solid var(--terracotta);
+  padding: 14px 16px;
+}
+
+.ticket-surface.is-used .ticket-inner {
+  border-color: #B5A798;
+}
+
+.ticket-top,
+.ticket-bottom {
+  display: flex;
+  justify-content: space-between;
+  font-family: "DM Sans", sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+}
+
+.ticket-brand {
+  margin: 6px 0 2px;
+  font-family: "DM Sans", sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--terracotta);
+}
+
+.ticket-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 6px;
+}
+
+.ticket-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.btn-use-ticket {
+  background: var(--olive);
+  color: #FBF8F3;
+  border: none;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.used-stamp {
+  display: inline-block;
+  border: 2px solid rgba(158, 107, 115, 0.72);
+  color: rgba(158, 107, 115, 0.85);
+  font-family: "DM Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 3px 8px;
+  transform: rotate(-11deg);
+  animation: stampPop 0.28s ease-out;
+}
+
+@keyframes stampPop {
+  0% {
+    transform: rotate(-11deg) scale(1.6);
+    opacity: 0;
+  }
+  100% {
+    transform: rotate(-11deg) scale(1);
+    opacity: 1;
+  }
+}
+
+/* 下部固定メニュー */
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: rgba(251, 248, 243, 0.96);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: var(--nav-height);
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.nav-item.active {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.nav-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* ボタン・モーダル */
+.btn-primary {
+  background: var(--olive);
+  color: #FBF8F3;
+  border: none;
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-secondary {
+  background: var(--surface-soft);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(59, 50, 44, 0.52);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 390px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 22px 20px;
+}
+
+.modal-card.transparent-stage {
+  background: transparent;
+  border: none;
+  text-align: center;
+  color: #FBF8F3;
+}
+
+.modal-card.center {
+  text-align: center;
+}
+
+.issued-kicker,
+.modal-kicker {
+  margin: 0 0 10px;
+  font-family: "DM Sans", sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+}
+
+.modal-kicker {
+  color: var(--terracotta);
+}
+
+.issued-note {
+  margin: 14px 0 16px;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.reward-sticker-circle {
+  width: 88px;
+  height: 88px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: var(--surface-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 46px;
+}
+
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.field input,
+.field select {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  background: #FFFDF9;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+/* トースト */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 14px);
+  transform: translateX(-50%);
+  z-index: 100;
+  background: var(--ink);
+  color: #FBF8F3;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  white-space: nowrap;
+}
