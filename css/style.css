@@ -95,7 +95,33 @@ html, body {
   box-shadow: 0 2px 6px rgba(62, 51, 43, 0.14);
 }
 
-/* シール交換ショップ：13本の縦長スカラップ（ぷっくり丸い波型）ひさし */
+/* 手帳コラージュキャンバス */
+.notebook-canvas {
+  background-color: #FAF6EE;
+  background-image:
+    radial-gradient(rgba(166, 137, 102, 0.22) 1px, transparent 1px);
+  background-size: 16px 16px;
+  touch-action: none;
+}
+
+/* 手帳に配置する個別アイテム */
+.nb-item {
+  position: absolute;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transform-origin: center center;
+}
+.nb-item:active {
+  cursor: grabbing;
+}
+.nb-item.selected {
+  outline: 1.5px dashed #C87F65;
+  outline-offset: 4px;
+}
+
+/* シール交換ショップ：13本の縦長スカラップひさし */
 .shop-awning {
   display: flex;
   width: 100%;
@@ -210,22 +236,10 @@ html, body {
 }
 
 @keyframes slamStamp {
-  0% {
-    transform: translate(-50%, -50%) scale(2.4) rotate(-24deg);
-    opacity: 0;
-  }
-  55% {
-    transform: translate(-50%, -50%) scale(0.92) rotate(-14deg);
-    opacity: 0.95;
-  }
-  75% {
-    transform: translate(-50%, -50%) scale(1.04) rotate(-14deg);
-    opacity: 0.92;
-  }
-  100% {
-    transform: translate(-50%, -50%) scale(1) rotate(-14deg);
-    opacity: 0.92;
-  }
+  0% { transform: translate(-50%, -50%) scale(2.4) rotate(-24deg); opacity: 0; }
+  55% { transform: translate(-50%, -50%) scale(0.92) rotate(-14deg); opacity: 0.95; }
+  75% { transform: translate(-50%, -50%) scale(1.04) rotate(-14deg); opacity: 0.92; }
+  100% { transform: translate(-50%, -50%) scale(1) rotate(-14deg); opacity: 0.92; }
 }
 .animate-slam-stamp {
   animation: slamStamp 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
