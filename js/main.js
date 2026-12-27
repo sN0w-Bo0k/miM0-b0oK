@@ -14,6 +14,42 @@ let stickerCat = 'すべて';
 let ticketTab = 'unused';
 let deleteTargetId = null;
 
+let notebookPages = [];
+let currentNbMonth = getCurrentMonthKey();
+let currentNbPageId = null;
+let exportedImageBlob = null;
+let exportedImageUrl = null;
+
+function getCurrentMonthKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function getMonthPages(monthKey) {
+  return notebookPages.filter(p => p.month === monthKey);
+}
+
+function getActiveNotebookPage() {
+  let page = notebookPages.find(p => p.id === currentNbPageId && p.month === currentNbMonth);
+  if (!page) {
+    const list = getMonthPages(currentNbMonth);
+    if (list.length > 0) {
+      page = list[0];
+    } else {
+      page = {
+        id: 'p_' + Date.now(),
+        month: currentNbMonth,
+        paper: 'dot',
+        items: []
+      };
+      notebookPages.push(page);
+      saveData();
+    }
+    currentNbPageId = page.id;
+  }
+  return page;
+}
+
 function getTodayKey() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -33,7 +69,22 @@ function loadData() {
     ownedStickers = JSON.parse(localStorage.getItem(STORAGE_KEYS.STICKERS)) || { s_daisy: 1, s_coffee: 1, s_olive: 1 };
     rewards = JSON.parse(localStorage.getItem(STORAGE_KEYS.REWARDS)) || [...DEFAULT_REWARDS];
     tickets = JSON.parse(localStorage.getItem(STORAGE_KEYS.TICKETS)) || [];
-    notebookItems = JSON.parse(localStorage.getItem(STORAGE_KEYS.NOTEBOOK)) || [];
+    
+    const savedPages = JSON.parse(localStorage.getItem(STORAGE_KEYS.NOTEBOOK_PAGES) || 'null');
+    if (Array.isArray(savedPages) && savedPages.length > 0) {
+      notebookPages = savedPages;
+    } else {
+      const legacyItems = JSON.parse(localStorage.getItem(STORAGE_KEYS.NOTEBOOK) || '[]');
+      notebookPages = [{
+        id: 'p_' + Date.now(),
+        month: currentNbMonth,
+        paper: 'dot',
+        items: Array.isArray(legacyItems) ? legacyItems : []
+      }];
+      localStorage.setItem(STORAGE_KEYS.NOTEBOOK_PAGES, JSON.stringify(notebookPages));
+    }
+    const initPage = getActiveNotebookPage();
+    notebookItems = initPage.items;
   } catch (e) {
     console.error('loadData error:', e);
   }
@@ -48,6 +99,10 @@ function saveData() {
     localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(rewards));
     localStorage.setItem(STORAGE_KEYS.TICKETS, JSON.stringify(tickets));
     localStorage.setItem(STORAGE_KEYS.NOTEBOOK, JSON.stringify(notebookItems));
+    
+    const activePage = notebookPages.find(p => p.id === currentNbPageId);
+    if (activePage) activePage.items = notebookItems;
+    localStorage.setItem(STORAGE_KEYS.NOTEBOOK_PAGES, JSON.stringify(notebookPages));
   } catch (e) {
     console.error('saveData error:', e);
   }
