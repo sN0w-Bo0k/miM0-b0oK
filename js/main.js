@@ -349,7 +349,7 @@ function renderCollageHtml(col) {
   } else if (col.kind === 'tape_terra') {
     fallback = `<div class="collage-tape-terra"></div>`;
   } else if (col.kind === 'tag') {
-    fallback = `<div class="collage-tag"><span class="font-en text-[10px] font-bold tracking-[0.12em] text-mimo-mocha">${escapeHtml(col.text || 'TAG')}</span></div>`;
+    fallback = `<div class="collage-tag"><span class="font-en text-[10px] font-bold tracking-[0.12em] text-mimo-mocha whitespace-nowrap">${escapeHtml(col.text || 'TAG')}</span></div>`;
   } else if (col.kind === 'kraft') {
     fallback = `<div class="collage-kraft flex flex-col justify-between"><span class="font-en text-[9px] font-bold tracking-[0.14em] text-mimo-mocha/70">KRAFT</span><span class="font-handEn text-lg text-mimo-mocha leading-none">${escapeHtml(col.text || 'Notes')}</span></div>`;
   } else {
@@ -369,7 +369,7 @@ function renderCollageHtml(col) {
   `;
 }
 
-function renderStampHtml(st, dateStr, sizeClass = 'w-24 h-24') {
+function renderStampHtml(st, dateStr, sizeClass = 'w-28 h-20') {
   const shape = st.shape || 'rect';
   if (shape === 'rect') {
     return `
@@ -402,16 +402,17 @@ function renderStampHtml(st, dateStr, sizeClass = 'w-24 h-24') {
         <p class="font-en text-[8px] font-bold tracking-[0.18em] mt-0.5">${escapeHtml(dateStr)}</p>
       </div>`;
   }
-  /* wave（波線のある消印スタンプ） */
+  /* wave（波線4本・円と少し重ね・円内テキストは波線と重ならないよう調整） */
   return `
     <svg class="${sizeClass}" style="color:${st.color}; opacity:0.86;" viewBox="0 0 156 84" fill="none" stroke="currentColor">
-      <circle cx="44" cy="42" r="32" stroke-width="2" />
-      <circle cx="44" cy="42" r="25" stroke-width="1" stroke-dasharray="2.5 2.5" />
-      <text x="44" y="38" text-anchor="middle" font-size="8.5" font-family="DM Sans, sans-serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.08em">${escapeHtml(st.label)}</text>
-      <text x="44" y="50" text-anchor="middle" font-size="8" font-family="DM Sans, sans-serif" font-weight="700" fill="currentColor" stroke="none">${escapeHtml(dateStr)}</text>
-      <path d="M84 26 Q93 18 102 26 T120 26 T138 26 T152 26" stroke-width="1.6" stroke-linecap="round" />
-      <path d="M84 42 Q93 34 102 42 T120 42 T138 42 T152 42" stroke-width="1.6" stroke-linecap="round" />
-      <path d="M84 58 Q93 50 102 58 T120 58 T138 58 T152 58" stroke-width="1.6" stroke-linecap="round" />
+      <circle cx="42" cy="42" r="32" stroke-width="2" />
+      <circle cx="42" cy="42" r="26" stroke-width="1" stroke-dasharray="2.5 2.5" />
+      <text x="38" y="38" text-anchor="middle" font-size="6.8" font-family="DM Sans, sans-serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.06em">${escapeHtml(st.label)}</text>
+      <text x="38" y="50" text-anchor="middle" font-size="6.8" font-family="DM Sans, sans-serif" font-weight="700" fill="currentColor" stroke="none">${escapeHtml(dateStr)}</text>
+      <path d="M62 24 Q71 17 80 24 T98 24 T116 24 T134 24 T152 24" stroke-width="1.5" stroke-linecap="round" />
+      <path d="M65 36 Q74 29 83 36 T101 36 T119 36 T137 36 T152 36" stroke-width="1.5" stroke-linecap="round" />
+      <path d="M65 48 Q74 41 83 48 T101 48 T119 48 T137 48 T152 48" stroke-width="1.5" stroke-linecap="round" />
+      <path d="M62 60 Q71 53 80 60 T98 60 T116 60 T134 60 T152 60" stroke-width="1.5" stroke-linecap="round" />
     </svg>`;
 }
 
@@ -443,7 +444,7 @@ function renderNotebook() {
       el.innerHTML = renderStampHtml(st, item.date || getShortDate(), 'w-28 h-20');
     } else if (item.type === 'text') {
       const fontCls = item.font === 'handYomogi' ? 'font-handYomogi' : item.font === 'handEn' ? 'font-handEn text-xl' : 'font-handJp';
-      let styleClass = `px-2 py-1 text-sm font-bold whitespace-pre-wrap text-center max-w-[200px] leading-snug ${fontCls}`;
+      let styleClass = `px-2 py-1 text-sm font-bold whitespace-pre text-center leading-snug ${fontCls}`;
       if (item.style === 'label') {
         styleClass += ' bg-mimo-kraft/95 border border-mimo-mocha/15 shadow-sm';
       } else if (item.style === 'memo') {
