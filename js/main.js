@@ -402,42 +402,29 @@ function renderStampHtml(st, dateStr, sizeClass = 'w-28 h-20') {
         <p class="font-en text-[8px] font-bold tracking-[0.18em] mt-0.5">${escapeHtml(dateStr)}</p>
       </div>`;
   }
-  /* wave（添付スケッチ準拠：二重丸＋2本区切り線＋MIMO/日付/POST＋4本波線） */
+  /* wave（添付スケッチ準拠：二重丸＋内円ピッタリの2本区切り線＋MIMO/日付/POST＋途切れなしの5本波線重ね） */
   return `
     <svg class="${sizeClass}" style="color:${st.color}; opacity:0.88;" viewBox="0 0 184 96" fill="none" stroke="currentColor">
-      <defs>
-        <clipPath id="mimo-wave-circle-clip">
-          <circle cx="48" cy="48" r="39" />
-        </clipPath>
-      </defs>
-
       <!-- 外枠・内枠の二重丸 -->
       <circle cx="48" cy="48" r="42" stroke-width="2.4" />
       <circle cx="48" cy="48" r="38" stroke-width="1.1" />
 
-      <!-- 円内の水平区切り線（2本） -->
-      <line x1="11" y1="34" x2="85" y2="34" stroke-width="1.4" />
-      <line x1="11" y1="62" x2="85" y2="62" stroke-width="1.4" />
+      <!-- 円内の水平区切り線（内円 r=38 にピッタリ収まる座標） -->
+      <line x1="12.67" y1="34" x2="83.33" y2="34" stroke-width="1.4" />
+      <line x1="12.67" y1="62" x2="83.33" y2="62" stroke-width="1.4" />
 
       <!-- 上段・中段（今日の日付）・下段テキスト -->
       <text x="48" y="28.5" text-anchor="middle" font-size="13.5" font-family="Cormorant Garamond, serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.14em">MIMO</text>
       <text x="48" y="52.5" text-anchor="middle" font-size="10.2" font-family="DM Sans, sans-serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.04em">${escapeHtml(dateStr)}</text>
       <text x="48" y="76.5" text-anchor="middle" font-size="13.5" font-family="Cormorant Garamond, serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.14em">POST</text>
 
-      <!-- 円の内側へわずかに食い込む波線の始点（スタンプの滲み感） -->
-      <g clip-path="url(#mimo-wave-circle-clip)" stroke-width="1.8" stroke-linecap="round">
-        <path d="M 80 22 Q 96 12 112 22 T 144 22 T 178 22" />
-        <path d="M 82 39 Q 98 29 114 39 T 146 39 T 178 39" />
-        <path d="M 82 57 Q 98 47 114 57 T 146 57 T 178 57" />
-        <path d="M 80 74 Q 96 64 112 74 T 144 74 T 178 74" />
-      </g>
-
-      <!-- 右側の波線本体（4本） -->
-      <g stroke-width="2.1" stroke-linecap="round">
-        <path d="M 88 21 C 104 11, 118 31, 134 21 S 162 11, 178 21" />
-        <path d="M 90 39 C 106 29, 120 49, 136 39 S 164 29, 178 39" />
-        <path d="M 90 57 C 106 47, 120 67, 136 57 S 164 47, 178 57" />
-        <path d="M 88 75 C 104 65, 118 85, 134 75 S 162 65, 178 75" />
+      <!-- 右側の波線（5本・途切れさせずに円へしっかり重ねる） -->
+      <g stroke-width="1.9" stroke-linecap="round">
+        <path d="M 76 23 C 96 36, 110 8, 134 15 S 164 26, 178 21" />
+        <path d="M 76 35 C 96 48, 110 20, 134 27 S 164 38, 178 33" />
+        <path d="M 77 48 C 97 61, 111 33, 135 40 S 164 51, 178 46" />
+        <path d="M 76 61 C 96 74, 110 46, 134 53 S 164 64, 178 59" />
+        <path d="M 75 73 C 95 86, 110 58, 134 65 S 164 76, 178 71" />
       </g>
     </svg>`;
 }
