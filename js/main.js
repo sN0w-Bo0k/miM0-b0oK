@@ -184,9 +184,17 @@ function renderAllChallenges() {
 }
 
 function stickerVisualHtml(s, sizeClass = 'text-3xl') {
-  const fallback = `<span class="${sizeClass} leading-none">${s ? s.icon : '🌼'}</span>`;
-  if (!s || !s.img) return fallback;
-  return `<img src="${s.img}" alt="${escapeHtml(s.label)}" class="w-full h-full object-contain pointer-events-none" onerror="this.outerHTML='${fallback.replace(/'/g, "\\'")}'" />`;
+  const icon = s ? s.icon : '🌼';
+  const label = s ? escapeHtml(s.label) : 'sticker';
+  const imgHtml = (s && s.img)
+    ? `<img src="${s.img}" alt="${label}" class="w-full h-full object-contain pointer-events-none" onload="this.nextElementSibling.style.display='none'" onerror="this.remove()" />`
+    : '';
+  return `
+    <span class="relative w-full h-full flex items-center justify-center">
+      ${imgHtml}
+      <span class="${sizeClass} leading-none pointer-events-none">${icon}</span>
+    </span>
+  `;
 }
 
 function renderStickers() {
@@ -335,24 +343,30 @@ function setNbStatus(text) {
 
 function renderCollageHtml(col) {
   if (!col) return '';
-  const imgFallback = (() => {
-    if (col.kind === 'tape_olive') return `<div class="collage-tape-olive"></div>`;
-    if (col.kind === 'tape_terra') return `<div class="collage-tape-terra"></div>`;
-    if (col.kind === 'tag') {
-      return `<div class="collage-tag"><span class="font-en text-[10px] font-bold tracking-[0.12em] text-mimo-mocha">${escapeHtml(col.text || 'TAG')}</span></div>`;
-    }
-    if (col.kind === 'kraft') {
-      return `<div class="collage-kraft flex flex-col justify-between"><span class="font-en text-[9px] font-bold tracking-[0.14em] text-mimo-mocha/70">KRAFT</span><span class="font-handEn text-lg text-mimo-mocha leading-none">${escapeHtml(col.text || 'Notes')}</span></div>`;
-    }
-    return `
+  let fallback = '';
+  if (col.kind === 'tape_olive') {
+    fallback = `<div class="collage-tape-olive"></div>`;
+  } else if (col.kind === 'tape_terra') {
+    fallback = `<div class="collage-tape-terra"></div>`;
+  } else if (col.kind === 'tag') {
+    fallback = `<div class="collage-tag"><span class="font-en text-[10px] font-bold tracking-[0.12em] text-mimo-mocha">${escapeHtml(col.text || 'TAG')}</span></div>`;
+  } else if (col.kind === 'kraft') {
+    fallback = `<div class="collage-kraft flex flex-col justify-between"><span class="font-en text-[9px] font-bold tracking-[0.14em] text-mimo-mocha/70">KRAFT</span><span class="font-handEn text-lg text-mimo-mocha leading-none">${escapeHtml(col.text || 'Notes')}</span></div>`;
+  } else {
+    fallback = `
       <div class="collage-newspaper text-left">
         <p class="font-serif font-bold text-[10px] tracking-[0.08em] text-mimo-mocha border-b border-mimo-mocha/30 pb-0.5">${escapeHtml(col.headline || 'DAILY')}</p>
         <p class="font-serif italic text-[9px] text-mimo-muted leading-tight mt-1">${escapeHtml(col.body || 'Small steps.')}</p>
       </div>`;
-  })();
+  }
 
-  if (!col.img) return imgFallback;
-  return `<img src="${col.img}" alt="${escapeHtml(col.label)}" class="max-w-[150px] max-h-[110px] object-contain pointer-events-none" onerror="this.outerHTML=${JSON.stringify(imgFallback)}" />`;
+  if (!col.img) return fallback;
+  return `
+    <span class="relative inline-flex items-center justify-center">
+      <img src="${col.img}" alt="${escapeHtml(col.label)}" class="max-w-[150px] max-h-[110px] object-contain pointer-events-none" onload="this.nextElementSibling.style.display='none'" onerror="this.remove()" />
+      <span class="collage-fallback">${fallback}</span>
+    </span>
+  `;
 }
 
 function renderStampHtml(st, dateStr, sizeClass = 'w-24 h-24') {
