@@ -687,6 +687,30 @@
       </div>
     </div>
 
+    <!-- 9. 手帳：画像保存プレビューモーダル（iPhone長押し保存対応） -->
+    <div id="nb-export-modal" class="hidden fixed inset-0 bg-mimo-mocha/55 backdrop-blur-[2px] z-[220] flex items-center justify-center p-5">
+      <div class="bg-mimo-card w-full max-w-[360px] border-2 border-mimo-mocha shadow-2xl p-4 space-y-3 text-center">
+        <div class="flex items-center justify-between border-b border-dashed border-mimo-border pb-2">
+          <h3 class="text-sm font-bold text-mimo-mocha">画像を保存</h3>
+          <button onclick="closeNbExportModal()" class="text-mimo-muted text-lg px-1">✕</button>
+        </div>
+        <div class="bg-mimo-bg border border-mimo-border p-1.5 max-h-[55vh] overflow-auto">
+          <img id="nb-export-preview" src="" alt="書き出し画像" class="w-full h-auto block mx-auto" />
+        </div>
+        <p class="text-[11px] text-mimo-muted leading-relaxed">
+          iPhoneは上の画像を<strong>長押し →「写真に保存」</strong>でも<br />カメラロールに保存できます。
+        </p>
+        <div class="flex gap-2">
+          <button id="nb-share-btn" onclick="shareExportedImage()" class="flex-1 bg-mimo-olive text-mimo-card text-xs font-bold py-2.5">
+            共有 / 写真に保存
+          </button>
+          <a id="nb-download-link" download="mimo-page.png" class="flex-1 bg-mimo-mocha text-mimo-card text-xs font-bold py-2.5 flex items-center justify-center">
+            ダウンロード
+          </a>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <script src="js/storage.js"></script>
