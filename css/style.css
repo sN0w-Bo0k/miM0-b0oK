@@ -1,209 +1,43 @@
-/* mimo（ミモ）スタイルシート */
-
-:root {
-  --mimo-bg: #F5F0E6;
-  --mimo-grid: #E6DEC8;
-  --mimo-card: #FAF6EE;
-  --mimo-border: #DCD2C0;
-  --mimo-mocha: #3E332B;
-  --mimo-muted: #7A685F;
-  --mimo-olive: #5E6A52;
-  --mimo-olive-light: #ECEFE9;
-  --mimo-terracotta: #C87F65;
-  --mimo-terracotta-light: #F7EBE7;
-  --mimo-mauve: #8C7A78;
-  --mimo-kraft: #E6D8C3;
-  --mimo-brass: #A68966;
-}
-
 * {
-  -webkit-tap-highlight-color: transparent;
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
-body {
-  background-color: #EBE4D7;
-  color: var(--mimo-mocha);
-  font-family: 'Zen Kaku Gothic New', sans-serif;
+html, body {
   margin: 0;
-  min-height: 100vh;
+  padding: 0;
+  background-color: #EAE2D3;
+  color: #3E332B;
+  font-family: 'Zen Kaku Gothic New', sans-serif;
+  overscroll-behavior-y: none;
 }
 
-/* モバイル手帳コンテナ */
+/* 手書きフォント用クラス */
+.font-handJp { font-family: 'Klee One', 'Zen Kaku Gothic New', sans-serif; }
+.font-handYomogi { font-family: 'Yomogi', 'Zen Kaku Gothic New', sans-serif; }
+.font-handEn { font-family: 'Caveat', cursive; }
+
+/* 方眼グリッド背景 */
+.graph-bg {
+  background-color: #F5F0E6;
+  background-image:
+    linear-gradient(to right, rgba(230, 222, 200, 0.72) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(230, 222, 200, 0.72) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* モバイル幅の中央コンテナ */
 .app-shell {
   width: 100%;
   max-width: 480px;
   min-height: 100vh;
   margin: 0 auto;
   position: relative;
-  overflow-x: hidden;
-  background-color: var(--mimo-bg);
-  box-shadow: 0 0 36px rgba(62, 51, 43, 0.14);
-  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  box-shadow: 0 0 36px rgba(62, 51, 43, 0.08);
+  padding-bottom: calc(84px + env(safe-area-inset-bottom));
 }
 
-/* 5mm方眼紙背景 */
-.graph-bg {
-  background-color: var(--mimo-bg);
-  background-image:
-    linear-gradient(to right, rgba(166, 137, 102, 0.12) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(166, 137, 102, 0.12) 1px, transparent 1px);
-  background-size: 20px 20px;
-}
-
-/* コラージュ手帳キャンバスのドット方眼 */
-.notebook-canvas {
-  background-color: #FBF8F1;
-  background-image: radial-gradient(rgba(166, 137, 102, 0.25) 1.1px, transparent 1.1px);
-  background-size: 16px 16px;
-  touch-action: none;
-}
-
-/* マスキングテープ */
-.washi-tape {
-  background-color: rgba(230, 216, 195, 0.85);
-  background-image: repeating-linear-gradient(
-    -45deg,
-    transparent,
-    transparent 6px,
-    rgba(255, 255, 255, 0.35) 6px,
-    rgba(255, 255, 255, 0.35) 10px
-  );
-  border-left: 2px dotted rgba(166, 137, 102, 0.55);
-  border-right: 2px dotted rgba(166, 137, 102, 0.55);
-  box-shadow: 0 2px 4px rgba(62, 51, 43, 0.08);
-}
-
-/* クラフトラベル */
-.kraft-tag {
-  background-color: var(--mimo-kraft);
-  color: var(--mimo-mocha);
-  border: 1px solid rgba(166, 137, 102, 0.35);
-  font-family: 'DM Sans', sans-serif;
-  letter-spacing: 0.12em;
-}
-
-/* ステッチ入りカード */
-.stitched-card {
-  background-color: var(--mimo-card);
-  border: 1px solid var(--mimo-border);
-  box-shadow: 0 3px 10px rgba(62, 51, 43, 0.05);
-  position: relative;
-}
-.stitched-card::after {
-  content: "";
-  position: absolute;
-  inset: 5px;
-  border: 1px dashed rgba(166, 137, 102, 0.35);
-  pointer-events: none;
-}
-
-/* シール・ダイカット風枠（絵文字フォールバック時） */
-.sticker-diecut {
-  background: #FFFFFF;
-  border: 2px solid #FFFFFF;
-  box-shadow:
-    0 2px 6px rgba(62, 51, 43, 0.14),
-    0 0 0 1px rgba(166, 137, 102, 0.18);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-/* 透過PNGシール表示時（白い円枠を外してイラストの形を活かす） */
-.sticker-diecut.has-image {
-  background: transparent;
-  border: none;
-  border-radius: 0 !important;
-  box-shadow: none;
-}
-
-.sticker-diecut.has-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 2px 4px rgba(62, 51, 43, 0.18));
-}
-
-/* 手帳キャンバス上のアイテム */
-.nb-item {
-  position: absolute;
-  left: 0;
-  top: 0;
-  cursor: grab;
-  user-select: none;
-  touch-action: none;
-  transform-origin: center center;
-  transition: box-shadow 0.15s ease;
-}
-.nb-item:active {
-  cursor: grabbing;
-}
-.nb-item.selected {
-  outline: 1.5px dashed var(--mimo-terracotta);
-  outline-offset: 6px;
-}
-
-/* キャンバス上のシール画像：元イラストの白縁＋形をそのまま大きく表示 */
-.nb-sticker-wrap {
-  width: 72px;
-  height: 72px;
-}
-.nb-sticker-wrap.has-image {
-  width: 96px;
-  height: 96px;
-}
-
-/* ショップ用ストライプオーニング */
-.shop-awning {
-  display: flex;
-  width: 100%;
-  height: 28px;
-  position: relative;
-  filter: drop-shadow(0 3px 3px rgba(62, 51, 43, 0.12));
-}
-.awning-stripe {
-  flex: 1;
-  height: 100%;
-  border-bottom-left-radius: 999px;
-  border-bottom-right-radius: 999px;
-}
-.awning-stripe.terracotta {
-  background: linear-gradient(180deg, #B86E55 0%, #C87F65 65%, #D39078 100%);
-}
-.awning-stripe.ivory {
-  background: linear-gradient(180deg, #EFE8DA 0%, #FAF6EE 70%, #FFFFFF 100%);
-}
-
-/* チケット本体 */
-.svg-ticket-container {
-  position: relative;
-  display: inline-block;
-  width: 100%;
-}
-.ticket-body {
-  background-color: #FCF9F2;
-  border: 1.5px solid var(--mimo-terracotta);
-  -webkit-mask-image:
-    radial-gradient(circle 12px at 0 50%, transparent 11.5px, #000 12px),
-    radial-gradient(circle 12px at 100% 50%, transparent 11.5px, #000 12px);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    radial-gradient(circle 12px at 0 50%, transparent 11.5px, #000 12px),
-    radial-gradient(circle 12px at 100% 50%, transparent 11.5px, #000 12px);
-  mask-composite: intersect;
-}
-.ticket-notch-arc {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 14px;
-  height: 26px;
-  pointer-events: none;
-  z-index: 20;
-}
-.ticket-notch-arc.left { left: 0; }
-.ticket-notch-arc.right { right: 0; }
-
-/* 画面下固定ナビゲーション */
+/* 固定ボトムナビゲーション */
 .fixed-bottom-nav {
   position: fixed;
   bottom: 0;
@@ -211,43 +45,265 @@ body {
   transform: translateX(-50%);
   width: 100%;
   max-width: 480px;
-  background-color: var(--mimo-card);
-  border-top: 2px solid rgba(62, 51, 43, 0.14);
-  box-shadow: 0 -4px 16px rgba(62, 51, 43, 0.08);
-  padding-bottom: env(safe-area-inset-bottom);
   z-index: 100;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: rgba(250, 246, 238, 0.96);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-top: 2px solid #3E332B;
+  box-shadow: 0 -4px 16px rgba(62, 51, 43, 0.06);
 }
 
-/* アニメーション */
-@keyframes fadeSlideUp {
-  0% { opacity: 0; transform: translateY(6px); }
-  100% { opacity: 1; transform: translateY(0); }
+/* マスキングテープ */
+.washi-tape {
+  background-color: rgba(94, 106, 82, 0.76);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(245, 240, 230, 0.30),
+    rgba(245, 240, 230, 0.30) 5px,
+    transparent 5px,
+    transparent 10px
+  );
+  clip-path: polygon(2% 0%, 98% 2%, 100% 94%, 97% 100%, 3% 98%, 0% 6%);
+  box-shadow: 0 2px 4px rgba(62, 51, 43, 0.14);
 }
-.view-fade {
-  animation: fadeSlideUp 0.25s ease-out;
+
+/* クラフト紙ラベル */
+.kraft-tag {
+  background-color: #E6D8C3;
+  color: #3E332B;
+  font-family: 'DM Sans', sans-serif;
+  letter-spacing: 0.08em;
 }
+
+/* ステッチ風インナーボーダーカード */
+.stitched-card {
+  background-color: #FAF6EE;
+  border: 1px solid #DCD2C0;
+  position: relative;
+  z-index: 1;
+  overflow: visible;
+  box-shadow: 0 4px 12px rgba(62, 51, 43, 0.06);
+}
+.stitched-card::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1.5px dashed #CFC3AE;
+  pointer-events: none;
+}
+
+/* ダイカットシール風の丸い縁取り */
+.sticker-diecut {
+  background: #FFFDF9;
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(62, 51, 43, 0.14);
+}
+
+/* 手帳コラージュキャンバス */
+.notebook-canvas {
+  background-color: #FAF6EE;
+  background-image: radial-gradient(rgba(166, 137, 102, 0.22) 1px, transparent 1px);
+  background-size: 16px 16px;
+  touch-action: none;
+}
+
+/* 手帳に配置する個別アイテム（端で勝手に改行されないよう width: max-content） */
+.nb-item {
+  position: absolute;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transform-origin: center center;
+  width: max-content;
+  max-width: none;
+}
+.nb-item:active {
+  cursor: grabbing;
+}
+.nb-item.selected {
+  outline: 1.5px dashed #C87F65;
+  outline-offset: 4px;
+}
+
+/* コラージュ素材（マステ・タグ・クラフト紙・英字新聞） */
+.collage-tape-olive {
+  width: 112px;
+  height: 22px;
+  background-color: rgba(94, 106, 82, 0.72);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(250, 246, 238, 0.28),
+    rgba(250, 246, 238, 0.28) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+  clip-path: polygon(1.5% 4%, 98.5% 0%, 100% 96%, 97.5% 100%, 2% 95%, 0% 8%);
+  box-shadow: 0 1px 3px rgba(62, 51, 43, 0.12);
+}
+
+.collage-tape-terra {
+  width: 112px;
+  height: 22px;
+  background-color: rgba(200, 127, 101, 0.72);
+  background-image: radial-gradient(rgba(250, 246, 238, 0.45) 1.2px, transparent 1.2px);
+  background-size: 8px 8px;
+  clip-path: polygon(2% 0%, 98% 5%, 100% 92%, 96% 100%, 1.5% 97%, 0% 3%);
+  box-shadow: 0 1px 3px rgba(62, 51, 43, 0.12);
+}
+
+/* クラフト値札タグ：左側に透過の丸い穴＋文字をタグ中央配置＋改行防止 */
+.collage-tag {
+  background-color: #E6D8C3;
+  border: 1px solid rgba(62, 51, 43, 0.22);
+  padding: 7px 14px 7px 26px;
+  clip-path: polygon(14px 0%, 100% 0%, 100% 100%, 14px 100%, 0% 50%);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  box-shadow: 0 2px 4px rgba(62, 51, 43, 0.08);
+  -webkit-mask-image: radial-gradient(circle 3.8px at 13px 50%, transparent 3.4px, #000 3.8px);
+  mask-image: radial-gradient(circle 3.8px at 13px 50%, transparent 3.4px, #000 3.8px);
+}
+
+.collage-kraft {
+  width: 128px;
+  min-height: 76px;
+  background-color: #DECBAE;
+  border: 1px solid rgba(62, 51, 43, 0.16);
+  padding: 10px 12px;
+  clip-path: polygon(1% 3%, 48% 0%, 99% 2%, 100% 52%, 97% 98%, 53% 100%, 2% 96%, 0% 47%);
+  box-shadow: 0 2px 5px rgba(62, 51, 43, 0.08);
+}
+
+.collage-newspaper {
+  width: 146px;
+  background-color: #F2ECDF;
+  border: 1px solid rgba(62, 51, 43, 0.2);
+  padding: 8px 10px;
+  clip-path: polygon(0% 3%, 35% 0%, 70% 4%, 100% 1%, 99% 97%, 66% 100%, 30% 96%, 1% 99%);
+  box-shadow: 0 2px 5px rgba(62, 51, 43, 0.08);
+}
+
+/* シール交換ショップ：13本の縦長スカラップひさし */
+.shop-awning {
+  display: flex;
+  width: 100%;
+  padding-bottom: 5px;
+  background-color: #FAF6EE;
+}
+.awning-stripe {
+  flex: 1 1 0%;
+  height: 36px;
+  border-bottom-left-radius: 50% 11px;
+  border-bottom-right-radius: 50% 11px;
+  box-shadow: 0 3px 4px rgba(62, 51, 43, 0.14);
+}
+.awning-stripe.terracotta {
+  background-color: #C87F65;
+}
+.awning-stripe.ivory {
+  background-color: #FAF6EE;
+  border-left: 1px solid rgba(220, 210, 192, 0.35);
+  border-right: 1px solid rgba(220, 210, 192, 0.35);
+}
+
+/* クラフト紙の値札 */
+.price-tag {
+  background: #E6D8C3;
+  color: #3E332B;
+  position: relative;
+  clip-path: polygon(0% 0%, 86% 0%, 100% 50%, 86% 100%, 0% 100%);
+  padding: 2px 12px 2px 7px;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 700;
+  font-size: 10px;
+  box-shadow: 0 1px 2px rgba(62, 51, 43, 0.12);
+}
+.price-tag::after {
+  content: '';
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 9999px;
+  background: #FAF6EE;
+}
+
+/* ごほうびチケット */
+.svg-ticket-container {
+  position: relative;
+  filter: drop-shadow(0 4px 10px rgba(62, 51, 43, 0.10));
+}
+.ticket-body {
+  position: relative;
+  background-color: #FAF6EE;
+  border: 1.5px solid #C87F65;
+  -webkit-mask-image:
+    radial-gradient(circle 12px at 0% 50%, transparent 11.5px, #000 12px),
+    radial-gradient(circle 12px at 100% 50%, transparent 11.5px, #000 12px);
+  -webkit-mask-composite: destination-in;
+  mask-image:
+    radial-gradient(circle 12px at 0% 50%, transparent 11.5px, #000 12px),
+    radial-gradient(circle 12px at 100% 50%, transparent 11.5px, #000 12px);
+  mask-composite: intersect;
+}
+.ticket-body.used {
+  background-color: #F4EFE6;
+  border-color: #B5A798;
+}
+.ticket-notch-arc {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 26px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 15;
+}
+.ticket-notch-arc.left { left: -1px; }
+.ticket-notch-arc.right { right: -1px; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+@keyframes toastFloat {
+  0% { transform: translate(-50%, -14px); opacity: 0; }
+  15% { transform: translate(-50%, 0); opacity: 1; }
+  85% { transform: translate(-50%, 0); opacity: 1; }
+  100% { transform: translate(-50%, -10px); opacity: 0; }
+}
+.animate-toast { animation: toastFloat 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
 @keyframes stampPop {
-  0% { transform: scale(1.6) rotate(-14deg); opacity: 0; }
-  65% { transform: scale(0.95) rotate(-5deg); opacity: 1; }
-  100% { transform: scale(1) rotate(-7deg); opacity: 1; }
+  0% { transform: scale(1.12); opacity: 0.7; }
+  60% { transform: scale(0.95); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
 }
-.animate-stamp {
-  animation: stampPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.animate-stamp { animation: stampPop 0.28s ease-out; }
+
+@keyframes slamStamp {
+  0% { transform: translate(-50%, -50%) scale(2.4) rotate(-24deg); opacity: 0; }
+  55% { transform: translate(-50%, -50%) scale(0.92) rotate(-14deg); opacity: 0.95; }
+  75% { transform: translate(-50%, -50%) scale(1.04) rotate(-14deg); opacity: 0.92; }
+  100% { transform: translate(-50%, -50%) scale(1) rotate(-14deg); opacity: 0.92; }
 }
+.animate-slam-stamp { animation: slamStamp 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
 @keyframes ticketReveal {
-  0% { opacity: 0; transform: scale(0.9) translateY(16px); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
+  0% { transform: translateY(24px) scale(0.92) rotate(-2deg); opacity: 0; }
+  70% { transform: translateY(-4px) scale(1.02) rotate(0.5deg); opacity: 1; }
+  100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
 }
-.animate-ticket-reveal {
-  animation: ticketReveal 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
-}
+.animate-ticket-reveal { animation: ticketReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+.view-fade { animation: fadeIn 0.22s ease-out; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
