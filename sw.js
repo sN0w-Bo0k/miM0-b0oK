@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mimo-cache-v6';
+const CACHE_NAME = 'mimo-cache-v7';
 const ASSETS = [
   './',
   './index.html',
