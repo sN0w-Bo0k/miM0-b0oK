@@ -8,6 +8,9 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
+  <!-- html2canvas（手帳ページのPNG書き出し用） -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
   <!-- Google Fonts: Zen Kaku Gothic New, Cormorant Garamond, DM Sans, 手書き系（Klee One / Caveat / Yomogi） -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -215,18 +218,41 @@
 
         <!-- A. コラージュ手帳ページ -->
         <div id="panel-notebook" class="space-y-3.5">
-          <!-- ツールバー -->
+<!-- ツールバー -->
           <div class="bg-mimo-card border border-mimo-border shadow-card p-2.5 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
+            <!-- 月別＋ページ切り替え -->
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-dashed border-mimo-border">
+              <div class="flex items-center gap-1">
+                <button onclick="changeNotebookMonth(-1)" class="w-6 h-6 flex items-center justify-center bg-mimo-bg border border-mimo-border text-mimo-mocha text-xs font-bold hover:bg-mimo-kraft/40" title="前の月">‹</button>
+                <span id="nb-month-label" class="font-en text-xs font-bold text-mimo-mocha px-1.5">2026.12</span>
+                <button onclick="changeNotebookMonth(1)" class="w-6 h-6 flex items-center justify-center bg-mimo-bg border border-mimo-border text-mimo-mocha text-xs font-bold hover:bg-mimo-kraft/40" title="次の月">›</button>
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="changeNotebookPage(-1)" class="w-6 h-6 flex items-center justify-center bg-mimo-bg border border-mimo-border text-mimo-mocha text-xs font-bold hover:bg-mimo-kraft/40" title="前のページ">‹</button>
+                <span id="nb-page-indicator" class="font-en text-[11px] font-bold text-mimo-muted px-1">1 / 1</span>
+                <button onclick="changeNotebookPage(1)" class="w-6 h-6 flex items-center justify-center bg-mimo-bg border border-mimo-border text-mimo-mocha text-xs font-bold hover:bg-mimo-kraft/40" title="次のページ">›</button>
+                <button onclick="addNotebookPage()" class="ml-0.5 px-2 h-6 bg-mimo-oliveLight border border-mimo-olive/40 text-mimo-olive text-[10px] font-bold hover:opacity-80">＋ページ</button>
+              </div>
+            </div>
+
+            <!-- 紙面切り替え（ドット / 無地 / 方眼）＋ 保存・書き出し -->
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1">
+                <button id="paper-btn-dot" onclick="setNotebookPaper('dot')" class="px-2 py-1 text-[10px] font-bold border transition bg-mimo-mocha text-mimo-card border-mimo-mocha">ドット</button>
+                <button id="paper-btn-plain" onclick="setNotebookPaper('plain')" class="px-2 py-1 text-[10px] font-bold border transition bg-mimo-bg text-mimo-muted border-mimo-border">無地</button>
+                <button id="paper-btn-grid" onclick="setNotebookPaper('grid')" class="px-2 py-1 text-[10px] font-bold border transition bg-mimo-bg text-mimo-muted border-mimo-border">方眼</button>
+              </div>
               <div class="flex items-center gap-1.5">
-                <button id="nb-save-btn" onclick="saveNotebookPage()" class="bg-mimo-olive text-mimo-card text-[11px] font-bold px-3 py-1.5 shadow-card hover:opacity-90 active:scale-95 transition">
-                  保存する
+                <button onclick="exportNotebookImage()" class="bg-mimo-terracotta text-mimo-card text-[10px] font-bold px-2.5 py-1.5 shadow-card hover:opacity-90 active:scale-95 transition">
+                  画像保存
                 </button>
-                <button onclick="openNotebookClearModal()" class="bg-mimo-bg border border-mimo-border text-mimo-muted text-[11px] font-bold px-2.5 py-1.5 hover:border-mimo-mocha transition">
+                <button id="nb-save-btn" onclick="saveNotebookPage()" class="bg-mimo-olive text-mimo-card text-[10px] font-bold px-2.5 py-1.5 shadow-card hover:opacity-90 active:scale-95 transition">
+                  保存
+                </button>
+                <button onclick="openNotebookClearModal()" class="bg-mimo-bg border border-mimo-border text-mimo-muted text-[10px] font-bold px-2 py-1.5 hover:border-mimo-mocha transition">
                   全消去
                 </button>
               </div>
-              <span id="nb-status" class="text-[10px] font-bold text-mimo-muted">自動保存済み</span>
             </div>
 
             <!-- 追加ボタン群（4つ：シール / 素材 / スタンプ / 文字） -->
@@ -247,6 +273,9 @@
                 <span class="text-sm leading-none font-handEn font-bold text-mimo-mocha">Aa</span>
                 <span class="text-[10px] font-bold text-mimo-mocha">文字</span>
               </button>
+            </div>
+            <div class="flex justify-end">
+              <span id="nb-status" class="text-[10px] font-bold text-mimo-muted">自動保存済み</span>
             </div>
           </div>
 
