@@ -391,6 +391,142 @@ function buySticker(id) {
 /* ========================================= */
 /* 手帳コラージュ機能                          */
 /* ========================================= */
+function changeNotebookMonth(delta) {
+  const [y, m] = currentNbMonth.split('-').map(Number);
+  const nextDate = new Date(y, m - 1 + delta, 1);
+  currentNbMonth = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, '0')}`;
+  currentNbPageId = null;
+  selectedNbId = null;
+  const page = getActiveNotebookPage();
+  notebookItems = page.items;
+  renderNotebook();
+}
+
+function changeNotebookPage(delta) {
+  const list = getMonthPages(currentNbMonth);
+  if (list.length <= 1) return;
+  const idx = list.findIndex(p => p.id === currentNbPageId);
+  const nextIdx = (idx + delta + list.length) % list.length;
+  currentNbPageId = list[nextIdx].id;
+  selectedNbId = null;
+  notebookItems = list[nextIdx].items;
+  renderNotebook();
+}
+
+function addNotebookPage() {
+  const newPage = {
+    id: 'p_' + Date.now(),
+    month: currentNbMonth,
+    paper: 'dot',
+    items: []
+  };
+  notebookPages.push(newPage);
+  currentNbPageId = newPage.id;
+  selectedNbId = null;
+  notebookItems = newPage.items;
+  saveData();
+  renderNotebook();
+  showToast('新しいページを追加しました！');
+}
+
+function setNotebookPaper(paperType) {
+  const page = getActiveNotebookPage();
+  page.paper = paperType;
+  saveData();
+  renderNotebook();
+  setNbStatus('自動保存済み');
+}
+
+/* renderNotebook() の先頭に以下を追加して、月ラベル・ページ番号・紙面背景を更新 */
+  const page = getActiveNotebookPage();
+  notebookItems = page.items;
+  const monthList = getMonthPages(currentNbMonth);
+  const pageIdx = Math.max(0, monthList.findIndex(p => p.id === page.id));
+
+  const mLabel = document.getElementById('nb-month-label');
+  if (mLabel) mLabel.textContent = currentNbMonth.replace('-', '.');
+
+  const pIndicator = document.getElementById('nb-page-indicator');
+  if (pIndicator) pIndicator.textContent = `${pageIdx + 1} / ${monthList.length}`;
+
+  const canvasEl = document.getElementById('notebook-canvas');
+  if (canvasEl) {
+    canvasEl.classList.remove('paper-dot', 'paper-plain', 'paper-grid');
+    canvasEl.classList.add(`paper-${page.paper || 'dot'}`);
+  }
+
+  ['dot', 'plain', 'grid'].forEach(type => {
+    const btn = document.getElementById(`paper-btn-${type}`);
+    if (!btn) return;
+    if ((page.paper || 'dot') === type) {
+      btn.className = 'px-2 py-1 text-[10px] font-bold border transition bg-mimo-mocha text-mimo-card border-mimo-mocha';
+    } else {
+      btn.className = 'px-2 py-1 text-[10px] font-bold border transition bg-mimo-bg text-mimo-muted border-mimo-border';
+    }
+  });
+
+/* PNG書き出し（カメラロール保存） */
+async function exportNotebookImage() {
+  if (typeof html2canvas === 'undefined') {
+    showToast('画像書き出しライブラリを読み込めませんでした');
+    return;
+  }
+  const prevSelected = selectedNbId;
+  selectedNbId = null;
+  renderNotebook();
+
+  const canvasEl = document.getElementById('notebook-canvas');
+  try {
+    setNbStatus('画像を作成中…');
+    const rendered = await html2canvas(canvasEl, {
+      scale: 2,
+      backgroundColor: '#FAF6EE',
+      useCORS: true,
+      logging: false
+    });
+    exportedImageUrl = rendered.toDataURL('image/png');
+    rendered.toBlob((blob) => {
+      exportedImageBlob = blob;
+    }, 'image/png');
+
+    document.getElementById('nb-export-preview').src = exportedImageUrl;
+    const dlLink = document.getElementById('nb-download-link');
+    dlLink.href = exportedImageUrl;
+    dlLink.download = `mimo-${currentNbMonth}-p${getMonthPages(currentNbMonth).findIndex(p => p.id === currentNbPageId) + 1}.png`;
+
+    document.getElementById('nb-export-modal').classList.remove('hidden');
+    setNbStatus('画像を作成しました ✓');
+  } catch (err) {
+    console.error('exportNotebookImage error:', err);
+    showToast('画像の書き出しに失敗しました');
+    setNbStatus('自動保存済み');
+  } finally {
+    selectedNbId = prevSelected;
+    renderNotebook();
+  }
+}
+
+async function shareExportedImage() {
+  if (!exportedImageBlob) return;
+  const file = new File([exportedImageBlob], `mimo-${currentNbMonth}.png`, { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({
+        files: [file],
+        title: `mimo ${currentNbMonth}`
+      });
+    } catch (e) {
+      // キャンセル時は何もしない
+    }
+  } else {
+    showToast('長押し保存、またはダウンロードをお使いください');
+  }
+}
+
+function closeNbExportModal() {
+  document.getElementById('nb-export-modal').classList.add('hidden');
+}
+
 function setNbStatus(text) {
   const el = document.getElementById('nb-status');
   if (el) el.textContent = text;
