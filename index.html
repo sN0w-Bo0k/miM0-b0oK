@@ -250,9 +250,16 @@
             </div>
           </div>
 
-          <!-- 手帳キャンバス本体 -->
-          <div class="relative pt-2">
-            <div class="washi-tape w-24 h-[16px] absolute top-0 left-1/2 -translate-x-1/2 -rotate-1 z-20 pointer-events-none"></div>
+          <!-- 手帳キャンバス本体（上部をフラットなダブルクリップで留める） -->
+          <div class="relative pt-8">
+            <svg class="w-[64px] h-[54px] absolute top-0 left-1/2 -translate-x-1/2 z-20 pointer-events-none" style="filter: drop-shadow(0 2px 3px rgba(62, 51, 43, 0.14));" viewBox="0 0 64 54" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <!-- 本体（紙を挟むオリーブ色のクリップ部分） -->
+              <rect x="11" y="21" width="42" height="26" rx="4" fill="#5E6A52" />
+              <!-- 下端の折り返しリップ -->
+              <rect x="9" y="42" width="46" height="6" rx="3" fill="#49533F" />
+              <!-- 金属の持ち手（フラット＆可愛い丸みフォルム） -->
+              <path d="M22 44 L26 19 C25.5 14 21 12.5 21 8.5 C21 4.5 25.5 2.5 32 2.5 C38.5 2.5 43 4.5 43 8.5 C43 12.5 38.5 14 38 19 L42 44" stroke="#A68966" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
             <div id="notebook-canvas" class="notebook-canvas relative w-full h-[430px] border border-mimo-border shadow-paper overflow-hidden select-none">
               <div id="notebook-empty-hint" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-6">
                 <p class="font-serif italic text-xl text-mimo-mocha/35">My Collage Page</p>
