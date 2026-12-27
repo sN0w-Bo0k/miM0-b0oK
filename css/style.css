@@ -108,7 +108,7 @@ html, body {
   touch-action: none;
 }
 
-/* 手帳に配置する個別アイテム */
+/* 手帳に配置する個別アイテム（端で勝手に改行されないよう width: max-content） */
 .nb-item {
   position: absolute;
   cursor: grab;
@@ -116,6 +116,8 @@ html, body {
   user-select: none;
   -webkit-user-select: none;
   transform-origin: center center;
+  width: max-content;
+  max-width: none;
 }
 .nb-item:active {
   cursor: grabbing;
@@ -151,13 +153,20 @@ html, body {
   box-shadow: 0 1px 3px rgba(62, 51, 43, 0.12);
 }
 
+/* クラフト値札タグ：左側に透過の丸い穴＋文字をタグ中央配置＋改行防止 */
 .collage-tag {
   background-color: #E6D8C3;
   border: 1px solid rgba(62, 51, 43, 0.22);
-  padding: 6px 14px 6px 20px;
+  padding: 7px 14px 7px 26px;
   clip-path: polygon(14px 0%, 100% 0%, 100% 100%, 14px 100%, 0% 50%);
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
   box-shadow: 0 2px 4px rgba(62, 51, 43, 0.08);
+  -webkit-mask-image: radial-gradient(circle 3.8px at 13px 50%, transparent 3.4px, #000 3.8px);
+  mask-image: radial-gradient(circle 3.8px at 13px 50%, transparent 3.4px, #000 3.8px);
 }
 
 .collage-kraft {
