@@ -466,6 +466,8 @@ function setNotebookPaper(paperType) {
   });
 
 /* PNG書き出し（カメラロール保存） */
+let exportedObjectUrl = null;
+
 async function exportNotebookImage() {
   if (typeof html2canvas === 'undefined') {
     showToast('画像書き出しライブラリを読み込めませんでした');
@@ -484,15 +486,25 @@ async function exportNotebookImage() {
       useCORS: true,
       logging: false
     });
-    exportedImageUrl = rendered.toDataURL('image/png');
-    rendered.toBlob((blob) => {
-      exportedImageBlob = blob;
-    }, 'image/png');
 
+    const blob = await new Promise((resolve) => rendered.toBlob(resolve, 'image/png'));
+    exportedImageBlob = blob;
+
+    if (exportedObjectUrl) {
+      URL.revokeObjectURL(exportedObjectUrl);
+      exportedObjectUrl = null;
+    }
+    if (blob) {
+      exportedObjectUrl = URL.createObjectURL(blob);
+    }
+
+    exportedImageUrl = rendered.toDataURL('image/png');
     document.getElementById('nb-export-preview').src = exportedImageUrl;
+
     const dlLink = document.getElementById('nb-download-link');
-    dlLink.href = exportedImageUrl;
-    dlLink.download = `mimo-${currentNbMonth}-p${getMonthPages(currentNbMonth).findIndex(p => p.id === currentNbPageId) + 1}.png`;
+    const pageNum = getMonthPages(currentNbMonth).findIndex(p => p.id === currentNbPageId) + 1;
+    dlLink.download = `mimo-${currentNbMonth}-p${pageNum}.png`;
+    dlLink.href = exportedObjectUrl || exportedImageUrl;
 
     document.getElementById('nb-export-modal').classList.remove('hidden');
     setNbStatus('画像を作成しました ✓');
@@ -506,25 +518,12 @@ async function exportNotebookImage() {
   }
 }
 
-async function shareExportedImage() {
-  if (!exportedImageBlob) return;
-  const file = new File([exportedImageBlob], `mimo-${currentNbMonth}.png`, { type: 'image/png' });
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({
-        files: [file],
-        title: `mimo ${currentNbMonth}`
-      });
-    } catch (e) {
-      // キャンセル時は何もしない
-    }
-  } else {
-    showToast('長押し保存、またはダウンロードをお使いください');
-  }
-}
-
 function closeNbExportModal() {
   document.getElementById('nb-export-modal').classList.add('hidden');
+  if (exportedObjectUrl) {
+    URL.revokeObjectURL(exportedObjectUrl);
+    exportedObjectUrl = null;
+  }
 }
 
 function setNbStatus(text) {
