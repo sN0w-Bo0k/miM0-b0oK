@@ -402,17 +402,43 @@ function renderStampHtml(st, dateStr, sizeClass = 'w-28 h-20') {
         <p class="font-en text-[8px] font-bold tracking-[0.18em] mt-0.5">${escapeHtml(dateStr)}</p>
       </div>`;
   }
-  /* wave（波線4本・円と少し重ね・円内テキストは波線と重ならないよう調整） */
+  /* wave（添付スケッチ準拠：二重丸＋2本区切り線＋MIMO/日付/POST＋4本波線） */
   return `
-    <svg class="${sizeClass}" style="color:${st.color}; opacity:0.86;" viewBox="0 0 156 84" fill="none" stroke="currentColor">
-      <circle cx="42" cy="42" r="32" stroke-width="2" />
-      <circle cx="42" cy="42" r="26" stroke-width="1" stroke-dasharray="2.5 2.5" />
-      <text x="38" y="38" text-anchor="middle" font-size="6.8" font-family="DM Sans, sans-serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.06em">${escapeHtml(st.label)}</text>
-      <text x="38" y="50" text-anchor="middle" font-size="6.8" font-family="DM Sans, sans-serif" font-weight="700" fill="currentColor" stroke="none">${escapeHtml(dateStr)}</text>
-      <path d="M62 24 Q71 17 80 24 T98 24 T116 24 T134 24 T152 24" stroke-width="1.5" stroke-linecap="round" />
-      <path d="M65 36 Q74 29 83 36 T101 36 T119 36 T137 36 T152 36" stroke-width="1.5" stroke-linecap="round" />
-      <path d="M65 48 Q74 41 83 48 T101 48 T119 48 T137 48 T152 48" stroke-width="1.5" stroke-linecap="round" />
-      <path d="M62 60 Q71 53 80 60 T98 60 T116 60 T134 60 T152 60" stroke-width="1.5" stroke-linecap="round" />
+    <svg class="${sizeClass}" style="color:${st.color}; opacity:0.88;" viewBox="0 0 184 96" fill="none" stroke="currentColor">
+      <defs>
+        <clipPath id="mimo-wave-circle-clip">
+          <circle cx="48" cy="48" r="39" />
+        </clipPath>
+      </defs>
+
+      <!-- 外枠・内枠の二重丸 -->
+      <circle cx="48" cy="48" r="42" stroke-width="2.4" />
+      <circle cx="48" cy="48" r="38" stroke-width="1.1" />
+
+      <!-- 円内の水平区切り線（2本） -->
+      <line x1="11" y1="34" x2="85" y2="34" stroke-width="1.4" />
+      <line x1="11" y1="62" x2="85" y2="62" stroke-width="1.4" />
+
+      <!-- 上段・中段（今日の日付）・下段テキスト -->
+      <text x="48" y="28.5" text-anchor="middle" font-size="13.5" font-family="Cormorant Garamond, serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.14em">MIMO</text>
+      <text x="48" y="52.5" text-anchor="middle" font-size="10.2" font-family="DM Sans, sans-serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.04em">${escapeHtml(dateStr)}</text>
+      <text x="48" y="76.5" text-anchor="middle" font-size="13.5" font-family="Cormorant Garamond, serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.14em">POST</text>
+
+      <!-- 円の内側へわずかに食い込む波線の始点（スタンプの滲み感） -->
+      <g clip-path="url(#mimo-wave-circle-clip)" stroke-width="1.8" stroke-linecap="round">
+        <path d="M 80 22 Q 96 12 112 22 T 144 22 T 178 22" />
+        <path d="M 82 39 Q 98 29 114 39 T 146 39 T 178 39" />
+        <path d="M 82 57 Q 98 47 114 57 T 146 57 T 178 57" />
+        <path d="M 80 74 Q 96 64 112 74 T 144 74 T 178 74" />
+      </g>
+
+      <!-- 右側の波線本体（4本） -->
+      <g stroke-width="2.1" stroke-linecap="round">
+        <path d="M 88 21 C 104 11, 118 31, 134 21 S 162 11, 178 21" />
+        <path d="M 90 39 C 106 29, 120 49, 136 39 S 164 29, 178 39" />
+        <path d="M 90 57 C 106 47, 120 67, 136 57 S 164 47, 178 57" />
+        <path d="M 88 75 C 104 65, 118 85, 134 75 S 162 65, 178 75" />
+      </g>
     </svg>`;
 }
 
@@ -441,7 +467,8 @@ function renderNotebook() {
       el.innerHTML = renderCollageHtml(col);
     } else if (item.type === 'stamp') {
       const st = STAMP_CATALOG.find(cat => cat.id === item.refId) || STAMP_CATALOG[0];
-      el.innerHTML = renderStampHtml(st, item.date || getShortDate(), 'w-28 h-20');
+      const sizeCls = st.shape === 'wave' ? 'w-32 h-16' : 'w-28 h-20';
+      el.innerHTML = renderStampHtml(st, item.date || getShortDate(), sizeCls);
     } else if (item.type === 'text') {
       const fontCls = item.font === 'handYomogi' ? 'font-handYomogi' : item.font === 'handEn' ? 'font-handEn text-xl' : 'font-handJp';
       let styleClass = `px-2 py-1 text-sm font-bold whitespace-pre text-center leading-snug ${fontCls}`;
@@ -563,12 +590,15 @@ function openNbPicker(mode) {
   } else {
     title.textContent = '英国風スタンプを選ぶ';
     grid.className = 'grid grid-cols-2 gap-2.5 overflow-y-auto py-1';
-    grid.innerHTML = STAMP_CATALOG.map(st => `
+    grid.innerHTML = STAMP_CATALOG.map(st => {
+      const sizeCls = st.shape === 'wave' ? 'w-28 h-14' : 'w-24 h-16';
+      return `
       <button onclick="addNotebookStamp('${st.id}')" class="border border-dashed border-mimo-border bg-mimo-bg/70 hover:bg-mimo-kraft/40 p-2.5 flex flex-col items-center gap-1 transition">
-        <div class="pointer-events-none">${renderStampHtml(st, getShortDate(), 'w-24 h-16')}</div>
+        <div class="pointer-events-none">${renderStampHtml(st, getShortDate(), sizeCls)}</div>
         <span class="text-[10px] font-bold text-mimo-mocha">${st.label}</span>
       </button>
-    `).join('');
+    `;
+    }).join('');
   }
   modal.classList.remove('hidden');
 }
