@@ -103,9 +103,24 @@ html, body {
 /* 手帳コラージュキャンバス */
 .notebook-canvas {
   background-color: #FAF6EE;
+  touch-action: none;
+}
+
+/* 紙面バリエーション */
+.notebook-canvas.paper-dot {
   background-image: radial-gradient(rgba(166, 137, 102, 0.22) 1px, transparent 1px);
   background-size: 16px 16px;
-  touch-action: none;
+}
+
+.notebook-canvas.paper-plain {
+  background-image: none;
+}
+
+.notebook-canvas.paper-grid {
+  background-image:
+    linear-gradient(to right, rgba(166, 137, 102, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(166, 137, 102, 0.16) 1px, transparent 1px);
+  background-size: 18px 18px;
 }
 
 /* 手帳に配置する個別アイテム（端で勝手に改行されないよう width: max-content） */
