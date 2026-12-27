@@ -402,9 +402,9 @@ function renderStampHtml(st, dateStr, sizeClass = 'w-28 h-20') {
         <p class="font-en text-[8px] font-bold tracking-[0.18em] mt-0.5">${escapeHtml(dateStr)}</p>
       </div>`;
   }
-  /* wave（添付スケッチ準拠：二重丸＋内円ピッタリの2本区切り線＋MIMO/日付/POST＋途切れなしの5本波線重ね） */
+  /* wave（添付スケッチ準拠：二重丸＋内円ピッタリの2本区切り線＋MIMO/日付/POST＋途切れなしの5本波線・1周期で短め） */
   return `
-    <svg class="${sizeClass}" style="color:${st.color}; opacity:0.88;" viewBox="0 0 184 96" fill="none" stroke="currentColor">
+    <svg class="${sizeClass}" style="color:${st.color}; opacity:0.88;" viewBox="0 0 156 96" fill="none" stroke="currentColor">
       <!-- 外枠・内枠の二重丸 -->
       <circle cx="48" cy="48" r="42" stroke-width="2.4" />
       <circle cx="48" cy="48" r="38" stroke-width="1.1" />
@@ -418,13 +418,13 @@ function renderStampHtml(st, dateStr, sizeClass = 'w-28 h-20') {
       <text x="48" y="52.5" text-anchor="middle" font-size="10.2" font-family="DM Sans, sans-serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.04em">${escapeHtml(dateStr)}</text>
       <text x="48" y="76.5" text-anchor="middle" font-size="13.5" font-family="Cormorant Garamond, serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.14em">POST</text>
 
-      <!-- 右側の波線（5本・途切れさせずに円へしっかり重ねる） -->
+      <!-- 右側の波線（5本・左の重なり位置は維持し、1つの谷→山で右端を短く調整） -->
       <g stroke-width="1.9" stroke-linecap="round">
-        <path d="M 76 23 C 96 36, 110 8, 134 15 S 164 26, 178 21" />
-        <path d="M 76 35 C 96 48, 110 20, 134 27 S 164 38, 178 33" />
-        <path d="M 77 48 C 97 61, 111 33, 135 40 S 164 51, 178 46" />
-        <path d="M 76 61 C 96 74, 110 46, 134 53 S 164 64, 178 59" />
-        <path d="M 75 73 C 95 86, 110 58, 134 65 S 164 76, 178 71" />
+        <path d="M 76 23 C 96 40, 122 5, 148 22" />
+        <path d="M 76 35 C 96 52, 122 17, 148 34" />
+        <path d="M 77 48 C 97 65, 123 30, 149 47" />
+        <path d="M 76 61 C 96 78, 122 43, 148 60" />
+        <path d="M 75 73 C 95 90, 121 55, 147 72" />
       </g>
     </svg>`;
 }
