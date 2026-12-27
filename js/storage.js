@@ -6,7 +6,8 @@ const STORAGE_KEYS = {
   REWARDS: 'mimo_v5_rewards',
   TICKETS: 'mimo_v5_tickets',
   MSG_INDEX: 'mimo_v5_dailyMessageIndex',
-  NOTEBOOK: 'mimo_v5_notebook_items'
+  NOTEBOOK: 'mimo_v5_notebook_items',      // 旧形式（自動移行用）
+  NOTEBOOK_PAGES: 'mimo_v5_notebook_pages' // 新形式：月別＋複数ページ＋紙面種別
 };
 
 const DAILY_MESSAGES = [
