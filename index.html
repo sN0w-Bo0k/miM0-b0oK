@@ -313,8 +313,12 @@
           <div id="nb-selected-bar" class="hidden bg-mimo-card border border-mimo-mocha/40 shadow-card px-3 py-2.5 flex items-center justify-between gap-2">
             <span class="text-[10px] font-bold text-mimo-muted shrink-0">選択中:</span>
             <div class="flex items-center gap-1.5 flex-wrap justify-end">
-              <button onclick="transformSelectedItem('rotateLeft')" class="px-2 py-1 text-[11px] font-bold bg-mimo-bg border border-mimo-border text-mimo-mocha" title="左に傾ける">↺</button>
-              <button onclick="transformSelectedItem('rotateRight')" class="px-2 py-1 text-[11px] font-bold bg-mimo-bg border border-mimo-border text-mimo-mocha" title="右に傾ける">↻</button>
+              <button onclick="transformSelectedItem('rotateLeft')" class="px-2 py-1 text-[11px] font-bold bg-mimo-bg border border-mimo-border text-mimo-mocha" title="左に傾ける">
+                <span class="inline-block scale-[1.5] leading-none">↺</span>
+              </button>
+              <button onclick="transformSelectedItem('rotateRight')" class="px-2 py-1 text-[11px] font-bold bg-mimo-bg border border-mimo-border text-mimo-mocha" title="右に傾ける">
+                <span class="inline-block scale-[1.5] leading-none">↻</span>
+              </button>
               <button onclick="transformSelectedItem('scaleDown')" class="px-2 py-1 text-[11px] font-bold bg-mimo-bg border border-mimo-border text-mimo-mocha" title="小さくする">−</button>
               <button onclick="transformSelectedItem('scaleUp')" class="px-2 py-1 text-[11px] font-bold bg-mimo-bg border border-mimo-border text-mimo-mocha" title="大きくする">＋</button>
               <button onclick="transformSelectedItem('front')" class="px-2 py-1 text-[10px] font-bold bg-mimo-bg border border-mimo-border text-mimo-mocha">前面へ</button>
