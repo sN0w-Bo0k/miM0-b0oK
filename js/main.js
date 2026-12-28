@@ -427,6 +427,50 @@ function addNotebookPage() {
   showToast('新しいページを追加しました！');
 }
 
+function openNotebookPageDeleteModal() {
+  const monthList = getMonthPages(currentNbMonth);
+  if (monthList.length <= 1) {
+    showToast('各月につき最低1ページは残ります');
+    return;
+  }
+  const page = getActiveNotebookPage();
+  const idx = Math.max(0, monthList.findIndex(p => p.id === page.id));
+  const desc = document.getElementById('nb-page-delete-desc');
+  if (desc) {
+    desc.textContent = `${currentNbMonth.replace('-', '.')} の ${idx + 1} / ${monthList.length} ページ目を削除します。貼った素材も消えます。`;
+  }
+  document.getElementById('nb-page-delete-modal').classList.remove('hidden');
+}
+
+function closeNotebookPageDeleteModal() {
+  document.getElementById('nb-page-delete-modal').classList.add('hidden');
+}
+
+function confirmDeleteNotebookPage() {
+  const monthList = getMonthPages(currentNbMonth);
+  if (monthList.length <= 1) {
+    closeNotebookPageDeleteModal();
+    return;
+  }
+
+  const page = getActiveNotebookPage();
+  const idx = monthList.findIndex(p => p.id === page.id);
+  const nextPage = monthList[idx + 1] || monthList[idx - 1];
+
+  notebookPages = notebookPages.filter(p => p.id !== page.id);
+  currentNbPageId = nextPage ? nextPage.id : null;
+  selectedNbId = null;
+
+  const activeAfter = getActiveNotebookPage();
+  notebookItems = activeAfter.items;
+
+  saveData();
+  closeNotebookPageDeleteModal();
+  renderNotebook();
+  setNbStatus('自動保存済み');
+  showToast('ページを削除しました');
+}
+
 function setNotebookPaper(paperType) {
   const page = getActiveNotebookPage();
   page.paper = paperType;
@@ -531,6 +575,9 @@ function renderNotebook() {
 
   const pIndicator = document.getElementById('nb-page-indicator');
   if (pIndicator) pIndicator.textContent = `${pageIdx + 1} / ${monthList.length}`;
+
+  const delBtn = document.getElementById('nb-delete-page-btn');
+  if (delBtn) delBtn.disabled = monthList.length <= 1;
 
   const canvasEl = document.getElementById('notebook-canvas');
   if (canvasEl) {
