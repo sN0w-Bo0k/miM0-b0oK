@@ -323,13 +323,28 @@ html, body {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* スクショモード：操作UIを隠して手帳キャンバスに集中 */
+/* スクショモードから元に戻るボタン（通常時は非表示） */
+.exit-screenshot-btn {
+  display: none;
+  position: fixed;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 160;
+}
+
+/* スクショモード：操作UIを隠して手帳キャンバスに集中し、「元に戻る」だけ表示 */
 body.screenshot-mode .fixed-bottom-nav,
 body.screenshot-mode .nb-toolbar,
 body.screenshot-mode #nb-selected-bar,
 body.screenshot-mode .nb-footer-note {
   display: none !important;
 }
+body.screenshot-mode .exit-screenshot-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 body.screenshot-mode .app-shell {
-  padding-bottom: 24px;
+  padding-bottom: 84px;
 }
