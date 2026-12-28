@@ -397,6 +397,7 @@ function changeNotebookMonth(delta) {
   currentNbMonth = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, '0')}`;
   currentNbPageId = null;
   selectedNbId = null;
+  function renderNotebook() {
   const page = getActiveNotebookPage();
   notebookItems = page.items;
   renderNotebook();
@@ -430,6 +431,7 @@ function addNotebookPage() {
 }
 
 function setNotebookPaper(paperType) {
+  function renderNotebook() {
   const page = getActiveNotebookPage();
   page.paper = paperType;
   saveData();
@@ -437,6 +439,7 @@ function setNotebookPaper(paperType) {
   setNbStatus('自動保存済み');
 }
 
+function renderNotebook() {
 /* renderNotebook() の先頭に以下を追加して、月ラベル・ページ番号・紙面背景を更新 */
   const page = getActiveNotebookPage();
   notebookItems = page.items;
