@@ -17,9 +17,6 @@ let deleteTargetId = null;
 let notebookPages = [];
 let currentNbMonth = getCurrentMonthKey();
 let currentNbPageId = null;
-let exportedImageBlob = null;
-let exportedImageUrl = null;
-let exportedObjectUrl = null;
 let isScreenshotMode = false;
 
 function getCurrentMonthKey() {
@@ -436,64 +433,6 @@ function setNotebookPaper(paperType) {
   saveData();
   renderNotebook();
   setNbStatus('自動保存済み');
-}
-
-async function exportNotebookImage() {
-  if (typeof html2canvas === 'undefined') {
-    showToast('画像書き出しライブラリを読み込めませんでした');
-    return;
-  }
-  const prevSelected = selectedNbId;
-  selectedNbId = null;
-  renderNotebook();
-
-  const canvasEl = document.getElementById('notebook-canvas');
-  try {
-    setNbStatus('画像を作成中…');
-    const rendered = await html2canvas(canvasEl, {
-      scale: 2,
-      backgroundColor: '#FAF6EE',
-      useCORS: true,
-      logging: false
-    });
-
-    const blob = await new Promise((resolve) => rendered.toBlob(resolve, 'image/png'));
-    exportedImageBlob = blob;
-
-    if (exportedObjectUrl) {
-      URL.revokeObjectURL(exportedObjectUrl);
-      exportedObjectUrl = null;
-    }
-    if (blob) {
-      exportedObjectUrl = URL.createObjectURL(blob);
-    }
-
-    exportedImageUrl = rendered.toDataURL('image/png');
-    document.getElementById('nb-export-preview').src = exportedImageUrl;
-
-    const dlLink = document.getElementById('nb-download-link');
-    const pageNum = getMonthPages(currentNbMonth).findIndex(p => p.id === currentNbPageId) + 1;
-    dlLink.download = `mimo-${currentNbMonth}-p${pageNum}.png`;
-    dlLink.href = exportedObjectUrl || exportedImageUrl;
-
-    document.getElementById('nb-export-modal').classList.remove('hidden');
-    setNbStatus('画像を作成しました ✓');
-  } catch (err) {
-    console.error('exportNotebookImage error:', err);
-    showToast('画像の書き出しに失敗しました');
-    setNbStatus('自動保存済み');
-  } finally {
-    selectedNbId = prevSelected;
-    renderNotebook();
-  }
-}
-
-function closeNbExportModal() {
-  document.getElementById('nb-export-modal').classList.add('hidden');
-  if (exportedObjectUrl) {
-    URL.revokeObjectURL(exportedObjectUrl);
-    exportedObjectUrl = null;
-  }
 }
 
 function setNbStatus(text) {
@@ -1222,30 +1161,6 @@ function toggleScreenshotMode() {
   document.body.classList.toggle('screenshot-mode', isScreenshotMode);
   renderNotebook();
   showToast(isScreenshotMode ? 'スクショモードON' : 'スクショモードを解除しました');
-}
-
-async function shareExportedImage() {
-  try {
-    if (!exportedImageBlob && exportedImageUrl) {
-      const res = await fetch(exportedImageUrl);
-      exportedImageBlob = await res.blob();
-    }
-    if (exportedImageBlob && navigator.share) {
-      const file = new File([exportedImageBlob], 'mimo-page.png', { type: 'image/png' });
-      if (!navigator.canShare || navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          files: [file],
-          title: 'mimo 手帳ページ'
-        });
-        return;
-      }
-    }
-    showToast('共有非対応のため、画像を長押しして保存してください');
-  } catch (err) {
-    if (err && err.name === 'AbortError') return;
-    console.error('shareExportedImage error:', err);
-    showToast('共有を開けませんでした。画像を長押しして保存してください');
-  }
 }
 
 window.addEventListener('DOMContentLoaded', () => {
