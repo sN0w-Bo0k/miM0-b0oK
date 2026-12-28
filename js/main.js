@@ -19,6 +19,72 @@ let currentNbMonth = getCurrentMonthKey();
 let currentNbPageId = null;
 let isScreenshotMode = false;
 
+const NB_HISTORY_LIMIT = 25;
+let nbHistoryMap = {}; // { [pageId]: { undo: string[], redo: string[] } }
+
+function cloneNotebookItems(items) {
+  return JSON.parse(JSON.stringify(Array.isArray(items) ? items : []));
+}
+
+function getPageHistory(pageId) {
+  if (!nbHistoryMap[pageId]) {
+    nbHistoryMap[pageId] = { undo: [], redo: [] };
+  }
+  return nbHistoryMap[pageId];
+}
+
+function pushNotebookHistory(pageId, prevItems) {
+  if (!pageId) return;
+  const h = getPageHistory(pageId);
+  const snapshot = JSON.stringify(cloneNotebookItems(prevItems));
+  if (h.undo[h.undo.length - 1] === snapshot) return;
+  h.undo.push(snapshot);
+  if (h.undo.length > NB_HISTORY_LIMIT) h.undo.shift();
+  h.redo = [];
+  updateNbHistoryButtons();
+}
+
+function updateNbHistoryButtons() {
+  const page = getActiveNotebookPage();
+  const h = getPageHistory(page.id);
+  const undoBtn = document.getElementById('nb-undo-btn');
+  const redoBtn = document.getElementById('nb-redo-btn');
+  if (undoBtn) undoBtn.disabled = h.undo.length === 0;
+  if (redoBtn) redoBtn.disabled = h.redo.length === 0;
+}
+
+function undoNotebook() {
+  const page = getActiveNotebookPage();
+  const h = getPageHistory(page.id);
+  if (h.undo.length === 0) return;
+
+  h.redo.push(JSON.stringify(cloneNotebookItems(notebookItems)));
+  const prevSnapshot = h.undo.pop();
+  notebookItems = JSON.parse(prevSnapshot);
+  page.items = notebookItems;
+  selectedNbId = null;
+
+  saveData();
+  renderNotebook();
+  setNbStatus('元に戻しました');
+}
+
+function redoNotebook() {
+  const page = getActiveNotebookPage();
+  const h = getPageHistory(page.id);
+  if (h.redo.length === 0) return;
+
+  h.undo.push(JSON.stringify(cloneNotebookItems(notebookItems)));
+  const nextSnapshot = h.redo.pop();
+  notebookItems = JSON.parse(nextSnapshot);
+  page.items = notebookItems;
+  selectedNbId = null;
+
+  saveData();
+  renderNotebook();
+  setNbStatus('やり直しました');
+}
+
 function getCurrentMonthKey() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
@@ -458,6 +524,7 @@ function confirmDeleteNotebookPage() {
   const nextPage = monthList[idx + 1] || monthList[idx - 1];
 
   notebookPages = notebookPages.filter(p => p.id !== page.id);
+  delete nbHistoryMap[page.id];
   currentNbPageId = nextPage ? nextPage.id : null;
   selectedNbId = null;
 
@@ -640,6 +707,8 @@ function renderNotebook() {
   if (bar) {
     bar.classList.toggle('hidden', !selectedNbId || !notebookItems.some(i => i.id === selectedNbId));
   }
+
+  updateNbHistoryButtons();
 }
 
 function onNbItemPointerDown(e) {
@@ -660,7 +729,8 @@ function onNbItemPointerDown(e) {
     origY: item.y,
     rectW: rect.width,
     rectH: rect.height,
-    moved: false
+    moved: false,
+    beforeSnapshot: cloneNotebookItems(notebookItems)
   };
 
   e.currentTarget.setPointerCapture(e.pointerId);
@@ -678,8 +748,8 @@ window.addEventListener('pointermove', (e) => {
 
   let nextX = dragState.origX + (dx / dragState.rectW) * 100;
   let nextY = dragState.origY + (dy / dragState.rectH) * 100;
-  nextX = Math.max(6, Math.min(94, nextX));
-  nextY = Math.max(6, Math.min(94, nextY));
+  nextX = Math.max(-8, Math.min(108, nextX));
+  nextY = Math.max(-8, Math.min(108, nextY));
 
   item.x = Math.round(nextX * 10) / 10;
   item.y = Math.round(nextY * 10) / 10;
@@ -694,6 +764,8 @@ window.addEventListener('pointermove', (e) => {
 window.addEventListener('pointerup', () => {
   if (!dragState) return;
   if (dragState.moved) {
+    const page = getActiveNotebookPage();
+    pushNotebookHistory(page.id, dragState.beforeSnapshot);
     saveData();
     setNbStatus('自動保存済み');
   }
@@ -760,6 +832,7 @@ function closeNbPicker() {
 }
 
 function addNotebookSticker(refId) {
+  pushNotebookHistory(getActiveNotebookPage().id, notebookItems);
   const newItem = {
     id: 'nb_' + Date.now(),
     type: 'sticker',
@@ -779,6 +852,7 @@ function addNotebookSticker(refId) {
 }
 
 function addNotebookCollage(refId) {
+  pushNotebookHistory(getActiveNotebookPage().id, notebookItems);
   const newItem = {
     id: 'nb_' + Date.now(),
     type: 'collage',
@@ -798,6 +872,7 @@ function addNotebookCollage(refId) {
 }
 
 function addNotebookStamp(refId) {
+  pushNotebookHistory(getActiveNotebookPage().id, notebookItems);
   const newItem = {
     id: 'nb_' + Date.now(),
     type: 'stamp',
@@ -833,6 +908,7 @@ function addNotebookText(e) {
   const style = document.getElementById('input-nb-style').value;
   if (!text) return;
 
+  pushNotebookHistory(getActiveNotebookPage().id, notebookItems);
   const newItem = {
     id: 'nb_' + Date.now(),
     type: 'text',
@@ -858,6 +934,7 @@ function transformSelectedItem(action) {
   if (!selectedNbId) return;
   const idx = notebookItems.findIndex(i => i.id === selectedNbId);
   if (idx === -1) return;
+  pushNotebookHistory(getActiveNotebookPage().id, notebookItems);
   const item = notebookItems[idx];
 
   if (action === 'rotateLeft') item.rotation = (item.rotation || 0) - 8;
@@ -875,6 +952,7 @@ function transformSelectedItem(action) {
 
 function deleteSelectedItem() {
   if (!selectedNbId) return;
+  pushNotebookHistory(getActiveNotebookPage().id, notebookItems);
   notebookItems = notebookItems.filter(i => i.id !== selectedNbId);
   selectedNbId = null;
   saveData();
@@ -896,6 +974,7 @@ function closeNotebookClearModal() {
   document.getElementById('nb-clear-modal').classList.add('hidden');
 }
 function confirmClearNotebook() {
+  pushNotebookHistory(getActiveNotebookPage().id, notebookItems);
   notebookItems = [];
   selectedNbId = null;
   saveData();
