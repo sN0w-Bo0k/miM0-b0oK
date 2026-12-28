@@ -322,3 +322,14 @@ html, body {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* スクショモード：操作UIを隠して手帳キャンバスに集中 */
+body.screenshot-mode .fixed-bottom-nav,
+body.screenshot-mode .nb-toolbar,
+body.screenshot-mode #nb-selected-bar,
+body.screenshot-mode .nb-footer-note {
+  display: none !important;
+}
+body.screenshot-mode .app-shell {
+  padding-bottom: 24px;
+}
