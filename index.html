@@ -219,7 +219,7 @@
         <!-- A. コラージュ手帳ページ -->
         <div id="panel-notebook" class="space-y-3.5">
 <!-- ツールバー -->
-          <div class="bg-mimo-card border border-mimo-border shadow-card p-2.5 space-y-2.5">
+          <div class="bg-mimo-card border border-mimo-border shadow-card p-2.5 space-y-2.5 nb-toolbar">
             <!-- 月別＋ページ切り替え -->
             <div class="flex items-center justify-between gap-2 pb-2 border-b border-dashed border-mimo-border">
               <div class="flex items-center gap-1">
@@ -243,6 +243,9 @@
                 <button id="paper-btn-grid" onclick="setNotebookPaper('grid')" class="px-2 py-1 text-[10px] font-bold border transition bg-mimo-bg text-mimo-muted border-mimo-border">方眼</button>
               </div>
               <div class="flex items-center gap-1.5">
+                <button type="button" onclick="toggleScreenshotMode()" class="bg-mimo-bg border border-mimo-border text-mimo-mocha text-[10px] font-bold px-2.5 py-1.5 hover:border-mimo-mocha transition">
+                  スクショ枠
+                </button>
                 <button onclick="exportNotebookImage()" class="bg-mimo-terracotta text-mimo-card text-[10px] font-bold px-2.5 py-1.5 shadow-card hover:opacity-90 active:scale-95 transition">
                   画像保存
                 </button>
@@ -314,7 +317,7 @@
             </div>
           </div>
 
-          <p class="text-[10px] text-mimo-muted text-center">
+          <p class="text-[10px] text-mimo-muted text-center nb-footer-note">
             ※images/stickers/ や images/collage/ に透過PNGを入れると自動で画像表示に切り替わります
           </p>
         </div>
