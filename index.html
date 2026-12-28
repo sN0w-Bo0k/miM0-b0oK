@@ -277,7 +277,15 @@
                 <span class="text-[10px] font-bold text-mimo-mocha">文字</span>
               </button>
             </div>
-            <div class="flex justify-end">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1">
+                <button id="nb-undo-btn" type="button" onclick="undoNotebook()" disabled class="px-2 py-1 text-[10px] font-bold border border-mimo-border bg-mimo-bg text-mimo-mocha hover:bg-mimo-kraft/40 disabled:opacity-40 disabled:pointer-events-none" title="元に戻す">
+                  ↶ 元に戻す
+                </button>
+                <button id="nb-redo-btn" type="button" onclick="redoNotebook()" disabled class="px-2 py-1 text-[10px] font-bold border border-mimo-border bg-mimo-bg text-mimo-mocha hover:bg-mimo-kraft/40 disabled:opacity-40 disabled:pointer-events-none" title="やり直す">
+                  ↷ やり直す
+                </button>
+              </div>
               <span id="nb-status" class="text-[10px] font-bold text-mimo-muted">自動保存済み</span>
             </div>
           </div>
