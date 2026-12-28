@@ -314,10 +314,16 @@
             <span class="text-[10px] font-bold text-mimo-muted shrink-0">選択中:</span>
             <div class="flex items-center gap-1.5 flex-wrap justify-end">
               <button onclick="transformSelectedItem('rotateLeft')" class="px-2 py-1 text-[11px] font-bold bg-mimo-bg border border-mimo-border text-mimo-mocha" title="左に傾ける">
-                <span class="inline-block scale-[1.5] leading-none">↺</span>
+                <svg class="w-[18px] h-[18px] text-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3.8 11.2a8.3 8.3 0 1 1 2.1 5.6" />
+                  <path d="M1.4 11.2l2.4 2.3 2.5-2.2" />
+                </svg>
               </button>
               <button onclick="transformSelectedItem('rotateRight')" class="px-2 py-1 text-[11px] font-bold bg-mimo-bg border border-mimo-border text-mimo-mocha" title="右に傾ける">
-                <span class="inline-block scale-[1.5] leading-none">↻</span>
+                <svg class="w-[18px] h-[18px] text-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20.2 11.2a8.3 8.3 0 1 0-2.1 5.6" />
+                  <path d="M22.6 11.2l-2.4 2.3-2.5-2.2" />
+                </svg>
               </button>
               <button onclick="transformSelectedItem('scaleDown')" class="px-2 py-1 text-[11px] font-bold bg-mimo-bg border border-mimo-border text-mimo-mocha" title="小さくする">−</button>
               <button onclick="transformSelectedItem('scaleUp')" class="px-2 py-1 text-[11px] font-bold bg-mimo-bg border border-mimo-border text-mimo-mocha" title="大きくする">＋</button>
