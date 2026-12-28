@@ -1239,3 +1239,37 @@ window.addEventListener('DOMContentLoaded', () => {
   setStickerSubTab('notebook');
   switchTab('home');
 });
+
+let isScreenshotMode = false;
+
+function toggleScreenshotMode() {
+  isScreenshotMode = !isScreenshotMode;
+  selectedNbId = null;
+  document.body.classList.toggle('screenshot-mode', isScreenshotMode);
+  renderNotebook();
+  showToast(isScreenshotMode ? 'スクショモードON（タップで解除案内）' : 'スクショモードを解除しました');
+}
+
+async function shareExportedImage() {
+  try {
+    if (!exportedImageBlob && exportedImageUrl) {
+      const res = await fetch(exportedImageUrl);
+      exportedImageBlob = await res.blob();
+    }
+    if (exportedImageBlob && navigator.share) {
+      const file = new File([exportedImageBlob], 'mimo-page.png', { type: 'image/png' });
+      if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: 'mimo 手帳ページ'
+        });
+        return;
+      }
+    }
+    showToast('共有非対応のため、画像を長押しして保存してください');
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    console.error('shareExportedImage error:', err);
+    showToast('共有を開けませんでした。画像を長押しして保存してください');
+  }
+}
