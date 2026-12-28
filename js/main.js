@@ -1247,7 +1247,7 @@ function toggleScreenshotMode() {
   selectedNbId = null;
   document.body.classList.toggle('screenshot-mode', isScreenshotMode);
   renderNotebook();
-  showToast(isScreenshotMode ? 'スクショモードON（タップで解除案内）' : 'スクショモードを解除しました');
+  showToast(isScreenshotMode ? 'スクショモードON' : 'スクショモードを解除しました');
 }
 
 async function shareExportedImage() {
