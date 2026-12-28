@@ -234,6 +234,7 @@
                 <span id="nb-page-indicator" class="font-en text-[11px] font-bold text-mimo-muted px-1">1 / 1</span>
                 <button onclick="changeNotebookPage(1)" class="w-6 h-6 flex items-center justify-center bg-mimo-bg border border-mimo-border text-mimo-mocha text-xs font-bold hover:bg-mimo-kraft/40" title="次のページ">›</button>
                 <button onclick="addNotebookPage()" class="ml-0.5 px-2 h-6 bg-mimo-oliveLight border border-mimo-olive/40 text-mimo-olive text-[10px] font-bold hover:opacity-80">＋ページ</button>
+                <button id="nb-delete-page-btn" onclick="openNotebookPageDeleteModal()" class="px-2 h-6 bg-mimo-terracottaLight border border-mimo-terracotta/40 text-mimo-terracotta text-[10px] font-bold hover:opacity-80 disabled:opacity-40 disabled:pointer-events-none" title="このページを削除">削除</button>
               </div>
             </div>
 
@@ -682,6 +683,18 @@
         <div class="flex gap-2.5">
           <button onclick="closeNotebookClearModal()" class="flex-1 bg-mimo-bg border border-mimo-border text-mimo-muted text-xs font-bold py-2.5">やめておく</button>
           <button onclick="confirmClearNotebook()" class="flex-1 bg-mimo-terracotta text-mimo-card text-xs font-bold py-2.5">白紙にする</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. 手帳：ページ削除確認モーダル -->
+    <div id="nb-page-delete-modal" class="hidden fixed inset-0 bg-mimo-mocha/45 backdrop-blur-[1px] z-[210] flex items-center justify-center p-6">
+      <div class="bg-mimo-card w-full max-w-[320px] border-2 border-mimo-mocha shadow-2xl p-5 text-center space-y-4">
+        <p class="text-sm font-bold text-mimo-mocha">このページを削除しますか？</p>
+        <p id="nb-page-delete-desc" class="text-xs text-mimo-muted">このページに貼ったシールやメモも消えます。</p>
+        <div class="flex gap-2.5">
+          <button onclick="closeNotebookPageDeleteModal()" class="flex-1 bg-mimo-bg border border-mimo-border text-mimo-muted text-xs font-bold py-2.5">やめておく</button>
+          <button onclick="confirmDeleteNotebookPage()" class="flex-1 bg-mimo-terracotta text-mimo-card text-xs font-bold py-2.5">削除する</button>
         </div>
       </div>
     </div>
