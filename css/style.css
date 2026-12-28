@@ -340,6 +340,11 @@ body.screenshot-mode #nb-selected-bar,
 body.screenshot-mode .nb-footer-note {
   display: none !important;
 }
+/* サブタブは余白を残したまま非表示にする */
+body.screenshot-mode .nb-subtabs {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
 body.screenshot-mode .exit-screenshot-btn {
   display: inline-flex;
   align-items: center;
