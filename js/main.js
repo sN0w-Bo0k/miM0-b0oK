@@ -19,6 +19,8 @@ let currentNbMonth = getCurrentMonthKey();
 let currentNbPageId = null;
 let exportedImageBlob = null;
 let exportedImageUrl = null;
+let exportedObjectUrl = null;
+let isScreenshotMode = false;
 
 function getCurrentMonthKey() {
   const d = new Date();
@@ -436,8 +438,150 @@ function setNotebookPaper(paperType) {
   setNbStatus('自動保存済み');
 }
 
+async function exportNotebookImage() {
+  if (typeof html2canvas === 'undefined') {
+    showToast('画像書き出しライブラリを読み込めませんでした');
+    return;
+  }
+  const prevSelected = selectedNbId;
+  selectedNbId = null;
+  renderNotebook();
+
+  const canvasEl = document.getElementById('notebook-canvas');
+  try {
+    setNbStatus('画像を作成中…');
+    const rendered = await html2canvas(canvasEl, {
+      scale: 2,
+      backgroundColor: '#FAF6EE',
+      useCORS: true,
+      logging: false
+    });
+
+    const blob = await new Promise((resolve) => rendered.toBlob(resolve, 'image/png'));
+    exportedImageBlob = blob;
+
+    if (exportedObjectUrl) {
+      URL.revokeObjectURL(exportedObjectUrl);
+      exportedObjectUrl = null;
+    }
+    if (blob) {
+      exportedObjectUrl = URL.createObjectURL(blob);
+    }
+
+    exportedImageUrl = rendered.toDataURL('image/png');
+    document.getElementById('nb-export-preview').src = exportedImageUrl;
+
+    const dlLink = document.getElementById('nb-download-link');
+    const pageNum = getMonthPages(currentNbMonth).findIndex(p => p.id === currentNbPageId) + 1;
+    dlLink.download = `mimo-${currentNbMonth}-p${pageNum}.png`;
+    dlLink.href = exportedObjectUrl || exportedImageUrl;
+
+    document.getElementById('nb-export-modal').classList.remove('hidden');
+    setNbStatus('画像を作成しました ✓');
+  } catch (err) {
+    console.error('exportNotebookImage error:', err);
+    showToast('画像の書き出しに失敗しました');
+    setNbStatus('自動保存済み');
+  } finally {
+    selectedNbId = prevSelected;
+    renderNotebook();
+  }
+}
+
+function closeNbExportModal() {
+  document.getElementById('nb-export-modal').classList.add('hidden');
+  if (exportedObjectUrl) {
+    URL.revokeObjectURL(exportedObjectUrl);
+    exportedObjectUrl = null;
+  }
+}
+
+function setNbStatus(text) {
+  const el = document.getElementById('nb-status');
+  if (el) el.textContent = text;
+}
+
+function renderCollageHtml(col) {
+  if (!col) return '';
+  let fallback = '';
+  if (col.kind === 'tape_olive') {
+    fallback = `<div class="collage-tape-olive"></div>`;
+  } else if (col.kind === 'tape_terra') {
+    fallback = `<div class="collage-tape-terra"></div>`;
+  } else if (col.kind === 'tag') {
+    fallback = `<div class="collage-tag"><span class="font-en text-[10px] font-bold tracking-[0.12em] text-mimo-mocha whitespace-nowrap">${escapeHtml(col.text || 'TAG')}</span></div>`;
+  } else if (col.kind === 'kraft') {
+    fallback = `<div class="collage-kraft flex flex-col justify-between"><span class="font-en text-[9px] font-bold tracking-[0.14em] text-mimo-mocha/70">KRAFT</span><span class="font-handEn text-lg text-mimo-mocha leading-none">${escapeHtml(col.text || 'Notes')}</span></div>`;
+  } else {
+    fallback = `
+      <div class="collage-newspaper text-left">
+        <p class="font-serif font-bold text-[10px] tracking-[0.08em] text-mimo-mocha border-b border-mimo-mocha/30 pb-0.5">${escapeHtml(col.headline || 'DAILY')}</p>
+        <p class="font-serif italic text-[9px] text-mimo-muted leading-tight mt-1">${escapeHtml(col.body || 'Small steps.')}</p>
+      </div>`;
+  }
+
+  if (!col.img) return fallback;
+  return `
+    <span class="relative inline-flex items-center justify-center">
+      <img src="${col.img}" alt="${escapeHtml(col.label)}" class="max-w-[150px] max-h-[110px] object-contain pointer-events-none" onload="this.nextElementSibling.style.display='none'" onerror="this.remove()" />
+      <span class="collage-fallback">${fallback}</span>
+    </span>
+  `;
+}
+
+function renderStampHtml(st, dateStr, sizeClass = 'w-28 h-20') {
+  const shape = st.shape || 'rect';
+  if (shape === 'rect') {
+    return `
+      <svg class="${sizeClass}" style="color:${st.color}; opacity:0.86;" viewBox="0 0 140 84" fill="none" stroke="currentColor">
+        <rect x="4" y="4" width="132" height="76" rx="2" stroke-width="2.2" />
+        <rect x="9" y="9" width="122" height="66" rx="1" stroke-width="1" stroke-dasharray="3 2" />
+        <text x="70" y="34" text-anchor="middle" font-size="16" font-family="Cormorant Garamond, serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.14em">${escapeHtml(st.label)}</text>
+        <line x1="22" y1="45" x2="118" y2="45" stroke-width="1" />
+        <text x="70" y="59" text-anchor="middle" font-size="8.5" font-family="DM Sans, sans-serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.1em">${escapeHtml(st.sub)}</text>
+        <text x="70" y="71" text-anchor="middle" font-size="8" font-family="DM Sans, sans-serif" fill="currentColor" stroke="none">${escapeHtml(dateStr)}</text>
+      </svg>`;
+  }
+  if (shape === 'frame') {
+    return `
+      <svg class="${sizeClass}" style="color:${st.color}; opacity:0.88;" viewBox="0 0 136 92" fill="none" stroke="currentColor">
+        <path d="M16 6 H120 L130 16 V76 L120 86 H16 L6 76 V16 Z" stroke-width="2" />
+        <circle cx="16" cy="16" r="2.2" fill="currentColor" stroke="none" />
+        <circle cx="120" cy="16" r="2.2" fill="currentColor" stroke="none" />
+        <circle cx="16" cy="76" r="2.2" fill="currentColor" stroke="none" />
+        <circle cx="120" cy="76" r="2.2" fill="currentColor" stroke="none" />
+        <text x="68" y="42" text-anchor="middle" font-size="14" font-family="Cormorant Garamond, serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.12em">${escapeHtml(st.label)}</text>
+        <text x="68" y="59" text-anchor="middle" font-size="8" font-family="DM Sans, sans-serif" fill="currentColor" stroke="none" letter-spacing="0.12em">${escapeHtml(st.sub)}</text>
+        <text x="68" y="73" text-anchor="middle" font-size="8" font-family="DM Sans, sans-serif" font-weight="700" fill="currentColor" stroke="none">${escapeHtml(dateStr)}</text>
+      </svg>`;
+  }
+  if (shape === 'text') {
+    return `
+      <div class="px-2 py-1 text-center leading-none" style="color:${st.color}; opacity:0.9;">
+        <p class="font-handEn font-bold text-2xl tracking-wide whitespace-nowrap">${escapeHtml(st.label)}</p>
+        <p class="font-en text-[8px] font-bold tracking-[0.18em] mt-0.5">${escapeHtml(dateStr)}</p>
+      </div>`;
+  }
+  return `
+    <svg class="${sizeClass}" style="color:${st.color}; opacity:0.88;" viewBox="0 0 156 96" fill="none" stroke="currentColor">
+      <circle cx="48" cy="48" r="42" stroke-width="2.4" />
+      <circle cx="48" cy="48" r="38" stroke-width="1.1" />
+      <line x1="12.67" y1="34" x2="83.33" y2="34" stroke-width="1.4" />
+      <line x1="12.67" y1="62" x2="83.33" y2="62" stroke-width="1.4" />
+      <text x="48" y="28.5" text-anchor="middle" font-size="13.5" font-family="Cormorant Garamond, serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.14em">MIMO</text>
+      <text x="48" y="52.5" text-anchor="middle" font-size="10.2" font-family="DM Sans, sans-serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.04em">${escapeHtml(dateStr)}</text>
+      <text x="48" y="76.5" text-anchor="middle" font-size="13.5" font-family="Cormorant Garamond, serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.14em">POST</text>
+      <g stroke-width="1.9" stroke-linecap="round">
+        <path d="M 76 23 C 96 40, 122 5, 148 22" />
+        <path d="M 76 35 C 96 52, 122 17, 148 34" />
+        <path d="M 77 48 C 97 65, 123 30, 149 47" />
+        <path d="M 76 61 C 96 78, 122 43, 148 60" />
+        <path d="M 75 73 C 95 90, 121 55, 147 72" />
+      </g>
+    </svg>`;
+}
+
 function renderNotebook() {
-  /* renderNotebook() の先頭に以下を追加して、月ラベル・ページ番号・紙面背景を更新 */
   const page = getActiveNotebookPage();
   notebookItems = page.items;
   const monthList = getMonthPages(currentNbMonth);
@@ -465,508 +609,327 @@ function renderNotebook() {
     }
   });
 
-  /* PNG書き出し（カメラロール保存） */
-  let exportedObjectUrl = null;
+  const layer = document.getElementById('notebook-items-layer');
+  const hint = document.getElementById('notebook-empty-hint');
+  if (!layer || !hint) return;
 
-  async function exportNotebookImage() {
-    if (typeof html2canvas === 'undefined') {
-      showToast('画像書き出しライブラリを読み込めませんでした');
-      return;
+  hint.classList.toggle('hidden', notebookItems.length > 0);
+  layer.innerHTML = '';
+
+  notebookItems.forEach((item, index) => {
+    const el = document.createElement('div');
+    el.className = 'nb-item' + (item.id === selectedNbId ? ' selected' : '');
+    el.dataset.id = item.id;
+    el.style.left = `${item.x}%`;
+    el.style.top = `${item.y}%`;
+    el.style.zIndex = String(10 + index);
+    el.style.transform = `translate(-50%, -50%) rotate(${item.rotation || 0}deg) scale(${item.scale || 1})`;
+
+    if (item.type === 'sticker') {
+      const s = STICKER_CATALOG.find(cat => cat.id === item.refId);
+      el.innerHTML = `<div class="nb-sticker-wrap rounded-full sticker-diecut flex items-center justify-center overflow-hidden p-1">${stickerVisualHtml(s, 'text-3xl')}</div>`;
+    } else if (item.type === 'collage') {
+      const col = COLLAGE_CATALOG.find(cat => cat.id === item.refId);
+      el.innerHTML = renderCollageHtml(col);
+    } else if (item.type === 'stamp') {
+      const st = STAMP_CATALOG.find(cat => cat.id === item.refId) || STAMP_CATALOG[0];
+      const sizeCls = st.shape === 'wave' ? 'w-32 h-16' : 'w-28 h-20';
+      el.innerHTML = renderStampHtml(st, item.date || getShortDate(), sizeCls);
+    } else if (item.type === 'text') {
+      const fontCls = item.font === 'handYomogi' ? 'font-handYomogi' : item.font === 'handEn' ? 'font-handEn text-xl' : 'font-handJp';
+      let styleClass = `px-2 py-1 text-sm font-bold whitespace-pre text-center leading-snug ${fontCls}`;
+      if (item.style === 'label') {
+        styleClass += ' bg-mimo-kraft/95 border border-mimo-mocha/15 shadow-sm';
+      } else if (item.style === 'memo') {
+        styleClass += ' bg-mimo-bg/95 border border-dashed border-mimo-border shadow-card px-3 py-2';
+      }
+      el.innerHTML = `<div class="${styleClass}" style="color:${item.color || '#3E332B'};">${escapeHtml(item.text)}</div>`;
     }
-    const prevSelected = selectedNbId;
-    selectedNbId = null;
-    renderNotebook();
 
-    const canvasEl = document.getElementById('notebook-canvas');
-    try {
-      setNbStatus('画像を作成中…');
-      const rendered = await html2canvas(canvasEl, {
-        scale: 2,
-        backgroundColor: '#FAF6EE',
-        useCORS: true,
-        logging: false
-      });
+    el.addEventListener('pointerdown', onNbItemPointerDown);
+    layer.appendChild(el);
+  });
 
-      const blob = await new Promise((resolve) => rendered.toBlob(resolve, 'image/png'));
-      exportedImageBlob = blob;
+  const bar = document.getElementById('nb-selected-bar');
+  if (bar) {
+    bar.classList.toggle('hidden', !selectedNbId || !notebookItems.some(i => i.id === selectedNbId));
+  }
+}
 
-      if (exportedObjectUrl) {
-        URL.revokeObjectURL(exportedObjectUrl);
-        exportedObjectUrl = null;
-      }
-      if (blob) {
-        exportedObjectUrl = URL.createObjectURL(blob);
-      }
+function onNbItemPointerDown(e) {
+  e.stopPropagation();
+  const id = e.currentTarget.dataset.id;
+  selectedNbId = id;
+  const item = notebookItems.find(i => i.id === id);
+  if (!item) return;
 
-      exportedImageUrl = rendered.toDataURL('image/png');
-      document.getElementById('nb-export-preview').src = exportedImageUrl;
+  const canvas = document.getElementById('notebook-canvas');
+  const rect = canvas.getBoundingClientRect();
 
-      const dlLink = document.getElementById('nb-download-link');
-      const pageNum = getMonthPages(currentNbMonth).findIndex(p => p.id === currentNbPageId) + 1;
-      dlLink.download = `mimo-${currentNbMonth}-p${pageNum}.png`;
-      dlLink.href = exportedObjectUrl || exportedImageUrl;
+  dragState = {
+    id,
+    startX: e.clientX,
+    startY: e.clientY,
+    origX: item.x,
+    origY: item.y,
+    rectW: rect.width,
+    rectH: rect.height,
+    moved: false
+  };
 
-      document.getElementById('nb-export-modal').classList.remove('hidden');
-      setNbStatus('画像を作成しました ✓');
-    } catch (err) {
-      console.error('exportNotebookImage error:', err);
-      showToast('画像の書き出しに失敗しました');
-      setNbStatus('自動保存済み');
-    } finally {
-      selectedNbId = prevSelected;
+  e.currentTarget.setPointerCapture(e.pointerId);
+  renderNotebook();
+}
+
+window.addEventListener('pointermove', (e) => {
+  if (!dragState) return;
+  const item = notebookItems.find(i => i.id === dragState.id);
+  if (!item) return;
+
+  const dx = e.clientX - dragState.startX;
+  const dy = e.clientY - dragState.startY;
+  if (Math.abs(dx) > 2 || Math.abs(dy) > 2) dragState.moved = true;
+
+  let nextX = dragState.origX + (dx / dragState.rectW) * 100;
+  let nextY = dragState.origY + (dy / dragState.rectH) * 100;
+  nextX = Math.max(6, Math.min(94, nextX));
+  nextY = Math.max(6, Math.min(94, nextY));
+
+  item.x = Math.round(nextX * 10) / 10;
+  item.y = Math.round(nextY * 10) / 10;
+
+  const el = document.querySelector(`.nb-item[data-id="${item.id}"]`);
+  if (el) {
+    el.style.left = `${item.x}%`;
+    el.style.top = `${item.y}%`;
+  }
+});
+
+window.addEventListener('pointerup', () => {
+  if (!dragState) return;
+  if (dragState.moved) {
+    saveData();
+    setNbStatus('自動保存済み');
+  }
+  dragState = null;
+});
+
+function initNotebookCanvasEvents() {
+  const canvas = document.getElementById('notebook-canvas');
+  if (!canvas) return;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.target === canvas || e.target.id === 'notebook-items-layer') {
+      selectedNbId = null;
       renderNotebook();
     }
-  }
+  });
+}
 
-  function closeNbExportModal() {
-    document.getElementById('nb-export-modal').classList.add('hidden');
-    if (exportedObjectUrl) {
-      URL.revokeObjectURL(exportedObjectUrl);
-      exportedObjectUrl = null;
-    }
-  }
+function openNbPicker(mode) {
+  const modal = document.getElementById('nb-picker-modal');
+  const title = document.getElementById('nb-picker-title');
+  const grid = document.getElementById('nb-picker-grid');
 
-  function setNbStatus(text) {
-    const el = document.getElementById('nb-status');
-    if (el) el.textContent = text;
-  }
-
-  function renderCollageHtml(col) {
-    if (!col) return '';
-    let fallback = '';
-    if (col.kind === 'tape_olive') {
-      fallback = `<div class="collage-tape-olive"></div>`;
-    } else if (col.kind === 'tape_terra') {
-      fallback = `<div class="collage-tape-terra"></div>`;
-    } else if (col.kind === 'tag') {
-      fallback = `<div class="collage-tag"><span class="font-en text-[10px] font-bold tracking-[0.12em] text-mimo-mocha whitespace-nowrap">${escapeHtml(col.text || 'TAG')}</span></div>`;
-    } else if (col.kind === 'kraft') {
-      fallback = `<div class="collage-kraft flex flex-col justify-between"><span class="font-en text-[9px] font-bold tracking-[0.14em] text-mimo-mocha/70">KRAFT</span><span class="font-handEn text-lg text-mimo-mocha leading-none">${escapeHtml(col.text || 'Notes')}</span></div>`;
+  if (mode === 'sticker') {
+    title.textContent = 'シールを選んで貼る';
+    grid.className = 'grid grid-cols-3 gap-2.5 overflow-y-auto py-1';
+    const owned = STICKER_CATALOG.filter(s => (ownedStickers[s.id] || 0) > 0);
+    if (owned.length === 0) {
+      grid.innerHTML = `<div class="col-span-3 py-6 text-center text-xs text-mimo-muted">まだシールがありません。<br />チャレンジ達成やショップで集めてね。</div>`;
     } else {
-      fallback = `
-      <div class="collage-newspaper text-left">
-        <p class="font-serif font-bold text-[10px] tracking-[0.08em] text-mimo-mocha border-b border-mimo-mocha/30 pb-0.5">${escapeHtml(col.headline || 'DAILY')}</p>
-        <p class="font-serif italic text-[9px] text-mimo-muted leading-tight mt-1">${escapeHtml(col.body || 'Small steps.')}</p>
-      </div>`;
-    }
-
-    if (!col.img) return fallback;
-    return `
-    <span class="relative inline-flex items-center justify-center">
-      <img src="${col.img}" alt="${escapeHtml(col.label)}" class="max-w-[150px] max-h-[110px] object-contain pointer-events-none" onload="this.nextElementSibling.style.display='none'" onerror="this.remove()" />
-      <span class="collage-fallback">${fallback}</span>
-    </span>
-  `;
-  }
-
-  function renderStampHtml(st, dateStr, sizeClass = 'w-28 h-20') {
-    const shape = st.shape || 'rect';
-    if (shape === 'rect') {
-      return `
-      <svg class="${sizeClass}" style="color:${st.color}; opacity:0.86;" viewBox="0 0 140 84" fill="none" stroke="currentColor">
-        <rect x="4" y="4" width="132" height="76" rx="2" stroke-width="2.2" />
-        <rect x="9" y="9" width="122" height="66" rx="1" stroke-width="1" stroke-dasharray="3 2" />
-        <text x="70" y="34" text-anchor="middle" font-size="16" font-family="Cormorant Garamond, serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.14em">${escapeHtml(st.label)}</text>
-        <line x1="22" y1="45" x2="118" y2="45" stroke-width="1" />
-        <text x="70" y="59" text-anchor="middle" font-size="8.5" font-family="DM Sans, sans-serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.1em">${escapeHtml(st.sub)}</text>
-        <text x="70" y="71" text-anchor="middle" font-size="8" font-family="DM Sans, sans-serif" fill="currentColor" stroke="none">${escapeHtml(dateStr)}</text>
-      </svg>`;
-    }
-    if (shape === 'frame') {
-      return `
-      <svg class="${sizeClass}" style="color:${st.color}; opacity:0.88;" viewBox="0 0 136 92" fill="none" stroke="currentColor">
-        <path d="M16 6 H120 L130 16 V76 L120 86 H16 L6 76 V16 Z" stroke-width="2" />
-        <circle cx="16" cy="16" r="2.2" fill="currentColor" stroke="none" />
-        <circle cx="120" cy="16" r="2.2" fill="currentColor" stroke="none" />
-        <circle cx="16" cy="76" r="2.2" fill="currentColor" stroke="none" />
-        <circle cx="120" cy="76" r="2.2" fill="currentColor" stroke="none" />
-        <text x="68" y="42" text-anchor="middle" font-size="14" font-family="Cormorant Garamond, serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.12em">${escapeHtml(st.label)}</text>
-        <text x="68" y="59" text-anchor="middle" font-size="8" font-family="DM Sans, sans-serif" fill="currentColor" stroke="none" letter-spacing="0.12em">${escapeHtml(st.sub)}</text>
-        <text x="68" y="73" text-anchor="middle" font-size="8" font-family="DM Sans, sans-serif" font-weight="700" fill="currentColor" stroke="none">${escapeHtml(dateStr)}</text>
-      </svg>`;
-    }
-    if (shape === 'text') {
-      return `
-      <div class="px-2 py-1 text-center leading-none" style="color:${st.color}; opacity:0.9;">
-        <p class="font-handEn font-bold text-2xl tracking-wide whitespace-nowrap">${escapeHtml(st.label)}</p>
-        <p class="font-en text-[8px] font-bold tracking-[0.18em] mt-0.5">${escapeHtml(dateStr)}</p>
-      </div>`;
-    }
-    /* wave（添付スケッチ準拠：二重丸＋内円ピッタリの2本区切り線＋MIMO/日付/POST＋途切れなしの5本波線・1周期で短め） */
-    return `
-    <svg class="${sizeClass}" style="color:${st.color}; opacity:0.88;" viewBox="0 0 156 96" fill="none" stroke="currentColor">
-      <!-- 外枠・内枠の二重丸 -->
-      <circle cx="48" cy="48" r="42" stroke-width="2.4" />
-      <circle cx="48" cy="48" r="38" stroke-width="1.1" />
-
-      <!-- 円内の水平区切り線（内円 r=38 にピッタリ収まる座標） -->
-      <line x1="12.67" y1="34" x2="83.33" y2="34" stroke-width="1.4" />
-      <line x1="12.67" y1="62" x2="83.33" y2="62" stroke-width="1.4" />
-
-      <!-- 上段・中段（今日の日付）・下段テキスト -->
-      <text x="48" y="28.5" text-anchor="middle" font-size="13.5" font-family="Cormorant Garamond, serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.14em">MIMO</text>
-      <text x="48" y="52.5" text-anchor="middle" font-size="10.2" font-family="DM Sans, sans-serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.04em">${escapeHtml(dateStr)}</text>
-      <text x="48" y="76.5" text-anchor="middle" font-size="13.5" font-family="Cormorant Garamond, serif" font-weight="700" fill="currentColor" stroke="none" letter-spacing="0.14em">POST</text>
-
-      <!-- 右側の波線（5本・左の重なり位置は維持し、1つの谷→山で右端を短く調整） -->
-      <g stroke-width="1.9" stroke-linecap="round">
-        <path d="M 76 23 C 96 40, 122 5, 148 22" />
-        <path d="M 76 35 C 96 52, 122 17, 148 34" />
-        <path d="M 77 48 C 97 65, 123 30, 149 47" />
-        <path d="M 76 61 C 96 78, 122 43, 148 60" />
-        <path d="M 75 73 C 95 90, 121 55, 147 72" />
-      </g>
-    </svg>`;
-  }
-
-  function renderNotebook() {
-    const page = getActiveNotebookPage();
-    notebookItems = page.items;
-    const monthList = getMonthPages(currentNbMonth);
-    const pageIdx = Math.max(0, monthList.findIndex(p => p.id === page.id));
-
-    const mLabel = document.getElementById('nb-month-label');
-    if (mLabel) mLabel.textContent = currentNbMonth.replace('-', '.');
-
-    const pIndicator = document.getElementById('nb-page-indicator');
-    if (pIndicator) pIndicator.textContent = `${pageIdx + 1} / ${monthList.length}`;
-
-    const canvasEl = document.getElementById('notebook-canvas');
-    if (canvasEl) {
-      canvasEl.classList.remove('paper-dot', 'paper-plain', 'paper-grid');
-      canvasEl.classList.add(`paper-${page.paper || 'dot'}`);
-    }
-
-    ['dot', 'plain', 'grid'].forEach(type => {
-      const btn = document.getElementById(`paper-btn-${type}`);
-      if (!btn) return;
-      if ((page.paper || 'dot') === type) {
-        btn.className = 'px-2 py-1 text-[10px] font-bold border transition bg-mimo-mocha text-mimo-card border-mimo-mocha';
-      } else {
-        btn.className = 'px-2 py-1 text-[10px] font-bold border transition bg-mimo-bg text-mimo-muted border-mimo-border';
-      }
-    });
-    const layer = document.getElementById('notebook-items-layer');
-    const hint = document.getElementById('notebook-empty-hint');
-    if (!layer || !hint) return;
-
-    hint.classList.toggle('hidden', notebookItems.length > 0);
-    layer.innerHTML = '';
-
-    notebookItems.forEach((item, index) => {
-      const el = document.createElement('div');
-      el.className = 'nb-item' + (item.id === selectedNbId ? ' selected' : '');
-      el.dataset.id = item.id;
-      el.style.left = `${item.x}%`;
-      el.style.top = `${item.y}%`;
-      el.style.zIndex = String(10 + index);
-      el.style.transform = `translate(-50%, -50%) rotate(${item.rotation || 0}deg) scale(${item.scale || 1})`;
-
-      if (item.type === 'sticker') {
-        const s = STICKER_CATALOG.find(cat => cat.id === item.refId);
-        el.innerHTML = `<div class="nb-sticker-wrap rounded-full sticker-diecut flex items-center justify-center overflow-hidden p-1">${stickerVisualHtml(s, 'text-3xl')}</div>`;
-      } else if (item.type === 'collage') {
-        const col = COLLAGE_CATALOG.find(cat => cat.id === item.refId);
-        el.innerHTML = renderCollageHtml(col);
-      } else if (item.type === 'stamp') {
-        const st = STAMP_CATALOG.find(cat => cat.id === item.refId) || STAMP_CATALOG[0];
-        const sizeCls = st.shape === 'wave' ? 'w-32 h-16' : 'w-28 h-20';
-        el.innerHTML = renderStampHtml(st, item.date || getShortDate(), sizeCls);
-      } else if (item.type === 'text') {
-        const fontCls = item.font === 'handYomogi' ? 'font-handYomogi' : item.font === 'handEn' ? 'font-handEn text-xl' : 'font-handJp';
-        let styleClass = `px-2 py-1 text-sm font-bold whitespace-pre text-center leading-snug ${fontCls}`;
-        if (item.style === 'label') {
-          styleClass += ' bg-mimo-kraft/95 border border-mimo-mocha/15 shadow-sm';
-        } else if (item.style === 'memo') {
-          styleClass += ' bg-mimo-bg/95 border border-dashed border-mimo-border shadow-card px-3 py-2';
-        }
-        el.innerHTML = `<div class="${styleClass}" style="color:${item.color || '#3E332B'};">${escapeHtml(item.text)}</div>`;
-      }
-
-      el.addEventListener('pointerdown', onNbItemPointerDown);
-      layer.appendChild(el);
-    });
-
-    const bar = document.getElementById('nb-selected-bar');
-    if (bar) {
-      bar.classList.toggle('hidden', !selectedNbId || !notebookItems.some(i => i.id === selectedNbId));
-    }
-  }
-
-  function onNbItemPointerDown(e) {
-    e.stopPropagation();
-    const id = e.currentTarget.dataset.id;
-    selectedNbId = id;
-    const item = notebookItems.find(i => i.id === id);
-    if (!item) return;
-
-    const canvas = document.getElementById('notebook-canvas');
-    const rect = canvas.getBoundingClientRect();
-
-    dragState = {
-      id,
-      startX: e.clientX,
-      startY: e.clientY,
-      origX: item.x,
-      origY: item.y,
-      rectW: rect.width,
-      rectH: rect.height,
-      moved: false
-    };
-
-    e.currentTarget.setPointerCapture(e.pointerId);
-    renderNotebook();
-  }
-
-  window.addEventListener('pointermove', (e) => {
-    if (!dragState) return;
-    const item = notebookItems.find(i => i.id === dragState.id);
-    if (!item) return;
-
-    const dx = e.clientX - dragState.startX;
-    const dy = e.clientY - dragState.startY;
-    if (Math.abs(dx) > 2 || Math.abs(dy) > 2) dragState.moved = true;
-
-    let nextX = dragState.origX + (dx / dragState.rectW) * 100;
-    let nextY = dragState.origY + (dy / dragState.rectH) * 100;
-    nextX = Math.max(6, Math.min(94, nextX));
-    nextY = Math.max(6, Math.min(94, nextY));
-
-    item.x = Math.round(nextX * 10) / 10;
-    item.y = Math.round(nextY * 10) / 10;
-
-    const el = document.querySelector(`.nb-item[data-id="${item.id}"]`);
-    if (el) {
-      el.style.left = `${item.x}%`;
-      el.style.top = `${item.y}%`;
-    }
-  });
-
-  window.addEventListener('pointerup', () => {
-    if (!dragState) return;
-    if (dragState.moved) {
-      saveData();
-      setNbStatus('自動保存済み');
-    }
-    dragState = null;
-  });
-
-  function initNotebookCanvasEvents() {
-    const canvas = document.getElementById('notebook-canvas');
-    if (!canvas) return;
-    canvas.addEventListener('pointerdown', (e) => {
-      if (e.target === canvas || e.target.id === 'notebook-items-layer') {
-        selectedNbId = null;
-        renderNotebook();
-      }
-    });
-  }
-
-  function openNbPicker(mode) {
-    const modal = document.getElementById('nb-picker-modal');
-    const title = document.getElementById('nb-picker-title');
-    const grid = document.getElementById('nb-picker-grid');
-
-    if (mode === 'sticker') {
-      title.textContent = 'シールを選んで貼る';
-      grid.className = 'grid grid-cols-3 gap-2.5 overflow-y-auto py-1';
-      const owned = STICKER_CATALOG.filter(s => (ownedStickers[s.id] || 0) > 0);
-      if (owned.length === 0) {
-        grid.innerHTML = `<div class="col-span-3 py-6 text-center text-xs text-mimo-muted">まだシールがありません。<br />チャレンジ達成やショップで集めてね。</div>`;
-      } else {
-        grid.innerHTML = owned.map(s => `
+      grid.innerHTML = owned.map(s => `
         <button onclick="addNotebookSticker('${s.id}')" class="border border-dashed border-mimo-border bg-mimo-bg/70 hover:bg-mimo-kraft/40 p-2.5 flex flex-col items-center gap-1.5 transition">
           <div class="w-12 h-12 rounded-full sticker-diecut flex items-center justify-center overflow-hidden p-1">${stickerVisualHtml(s, 'text-2xl')}</div>
           <span class="text-[10px] font-bold text-mimo-mocha truncate w-full text-center">${s.label}</span>
         </button>
       `).join('');
-      }
-    } else if (mode === 'collage') {
-      title.textContent = 'コラージュ素材を選ぶ';
-      grid.className = 'grid grid-cols-2 gap-2.5 overflow-y-auto py-1';
-      grid.innerHTML = COLLAGE_CATALOG.map(col => `
+    }
+  } else if (mode === 'collage') {
+    title.textContent = 'コラージュ素材を選ぶ';
+    grid.className = 'grid grid-cols-2 gap-2.5 overflow-y-auto py-1';
+    grid.innerHTML = COLLAGE_CATALOG.map(col => `
       <button onclick="addNotebookCollage('${col.id}')" class="border border-dashed border-mimo-border bg-mimo-bg/70 hover:bg-mimo-kraft/40 p-3 flex flex-col items-center justify-center gap-2 transition min-h-[96px]">
         <div class="pointer-events-none scale-90">${renderCollageHtml(col)}</div>
         <span class="text-[10px] font-bold text-mimo-mocha">${col.label}</span>
       </button>
     `).join('');
-    } else {
-      title.textContent = '英国風スタンプを選ぶ';
-      grid.className = 'grid grid-cols-2 gap-2.5 overflow-y-auto py-1';
-      grid.innerHTML = STAMP_CATALOG.map(st => {
-        const sizeCls = st.shape === 'wave' ? 'w-28 h-14' : 'w-24 h-16';
-        return `
+  } else {
+    title.textContent = '英国風スタンプを選ぶ';
+    grid.className = 'grid grid-cols-2 gap-2.5 overflow-y-auto py-1';
+    grid.innerHTML = STAMP_CATALOG.map(st => {
+      const sizeCls = st.shape === 'wave' ? 'w-28 h-14' : 'w-24 h-16';
+      return `
       <button onclick="addNotebookStamp('${st.id}')" class="border border-dashed border-mimo-border bg-mimo-bg/70 hover:bg-mimo-kraft/40 p-2.5 flex flex-col items-center gap-1 transition">
         <div class="pointer-events-none">${renderStampHtml(st, getShortDate(), sizeCls)}</div>
         <span class="text-[10px] font-bold text-mimo-mocha">${st.label}</span>
       </button>
     `;
-      }).join('');
-    }
-    modal.classList.remove('hidden');
+    }).join('');
   }
+  modal.classList.remove('hidden');
+}
 
-  function closeNbPicker() {
-    document.getElementById('nb-picker-modal').classList.add('hidden');
-  }
+function closeNbPicker() {
+  document.getElementById('nb-picker-modal').classList.add('hidden');
+}
 
-  function addNotebookSticker(refId) {
-    const newItem = {
-      id: 'nb_' + Date.now(),
-      type: 'sticker',
-      refId,
-      x: 50 + (Math.random() * 14 - 7),
-      y: 45 + (Math.random() * 14 - 7),
-      rotation: Math.round(Math.random() * 16 - 8),
-      scale: 1
-    };
-    notebookItems.push(newItem);
-    selectedNbId = newItem.id;
-    saveData();
-    closeNbPicker();
-    renderNotebook();
-    setNbStatus('自動保存済み');
-    showToast('シールを貼りました！');
-  }
+function addNotebookSticker(refId) {
+  const newItem = {
+    id: 'nb_' + Date.now(),
+    type: 'sticker',
+    refId,
+    x: 50 + (Math.random() * 14 - 7),
+    y: 45 + (Math.random() * 14 - 7),
+    rotation: Math.round(Math.random() * 16 - 8),
+    scale: 1
+  };
+  notebookItems.push(newItem);
+  selectedNbId = newItem.id;
+  saveData();
+  closeNbPicker();
+  renderNotebook();
+  setNbStatus('自動保存済み');
+  showToast('シールを貼りました！');
+}
 
-  function addNotebookCollage(refId) {
-    const newItem = {
-      id: 'nb_' + Date.now(),
-      type: 'collage',
-      refId,
-      x: 50 + (Math.random() * 12 - 6),
-      y: 35 + (Math.random() * 12 - 6),
-      rotation: Math.round(Math.random() * 12 - 6),
-      scale: 1
-    };
-    notebookItems.push(newItem);
-    selectedNbId = newItem.id;
-    saveData();
-    closeNbPicker();
-    renderNotebook();
-    setNbStatus('自動保存済み');
-    showToast('素材を重ねました！');
-  }
+function addNotebookCollage(refId) {
+  const newItem = {
+    id: 'nb_' + Date.now(),
+    type: 'collage',
+    refId,
+    x: 50 + (Math.random() * 12 - 6),
+    y: 35 + (Math.random() * 12 - 6),
+    rotation: Math.round(Math.random() * 12 - 6),
+    scale: 1
+  };
+  notebookItems.push(newItem);
+  selectedNbId = newItem.id;
+  saveData();
+  closeNbPicker();
+  renderNotebook();
+  setNbStatus('自動保存済み');
+  showToast('素材を重ねました！');
+}
 
-  function addNotebookStamp(refId) {
-    const newItem = {
-      id: 'nb_' + Date.now(),
-      type: 'stamp',
-      refId,
-      date: getShortDate(),
-      x: 50 + (Math.random() * 16 - 8),
-      y: 55 + (Math.random() * 14 - 7),
-      rotation: -8 + Math.round(Math.random() * 14),
-      scale: 1
-    };
-    notebookItems.push(newItem);
-    selectedNbId = newItem.id;
-    saveData();
-    closeNbPicker();
-    renderNotebook();
-    setNbStatus('自動保存済み');
-    showToast('スタンプを押しました！');
-  }
+function addNotebookStamp(refId) {
+  const newItem = {
+    id: 'nb_' + Date.now(),
+    type: 'stamp',
+    refId,
+    date: getShortDate(),
+    x: 50 + (Math.random() * 16 - 8),
+    y: 55 + (Math.random() * 14 - 7),
+    rotation: -8 + Math.round(Math.random() * 14),
+    scale: 1
+  };
+  notebookItems.push(newItem);
+  selectedNbId = newItem.id;
+  saveData();
+  closeNbPicker();
+  renderNotebook();
+  setNbStatus('自動保存済み');
+  showToast('スタンプを押しました！');
+}
 
-  function openNbTextModal() {
-    document.getElementById('input-nb-text').value = '';
-    document.getElementById('nb-text-modal').classList.remove('hidden');
-  }
-  function closeNbTextModal() {
-    document.getElementById('nb-text-modal').classList.add('hidden');
-  }
+function openNbTextModal() {
+  document.getElementById('input-nb-text').value = '';
+  document.getElementById('nb-text-modal').classList.remove('hidden');
+}
+function closeNbTextModal() {
+  document.getElementById('nb-text-modal').classList.add('hidden');
+}
 
-  function addNotebookText(e) {
-    e.preventDefault();
-    const text = document.getElementById('input-nb-text').value.trim();
-    const font = document.getElementById('input-nb-font').value;
-    const color = document.getElementById('input-nb-color').value;
-    const style = document.getElementById('input-nb-style').value;
-    if (!text) return;
+function addNotebookText(e) {
+  e.preventDefault();
+  const text = document.getElementById('input-nb-text').value.trim();
+  const font = document.getElementById('input-nb-font').value;
+  const color = document.getElementById('input-nb-color').value;
+  const style = document.getElementById('input-nb-style').value;
+  if (!text) return;
 
-    const newItem = {
-      id: 'nb_' + Date.now(),
-      type: 'text',
-      text,
-      font,
-      color,
-      style,
-      x: 50,
-      y: 40,
-      rotation: 0,
-      scale: 1
-    };
-    notebookItems.push(newItem);
-    selectedNbId = newItem.id;
-    saveData();
-    closeNbTextModal();
-    renderNotebook();
-    setNbStatus('自動保存済み');
-    showToast('手書き文字を貼りました！');
-  }
+  const newItem = {
+    id: 'nb_' + Date.now(),
+    type: 'text',
+    text,
+    font,
+    color,
+    style,
+    x: 50,
+    y: 40,
+    rotation: 0,
+    scale: 1
+  };
+  notebookItems.push(newItem);
+  selectedNbId = newItem.id;
+  saveData();
+  closeNbTextModal();
+  renderNotebook();
+  setNbStatus('自動保存済み');
+  showToast('手書き文字を貼りました！');
+}
 
-  function transformSelectedItem(action) {
-    if (!selectedNbId) return;
-    const idx = notebookItems.findIndex(i => i.id === selectedNbId);
-    if (idx === -1) return;
-    const item = notebookItems[idx];
+function transformSelectedItem(action) {
+  if (!selectedNbId) return;
+  const idx = notebookItems.findIndex(i => i.id === selectedNbId);
+  if (idx === -1) return;
+  const item = notebookItems[idx];
 
-    if (action === 'rotateLeft') item.rotation = (item.rotation || 0) - 8;
-    if (action === 'rotateRight') item.rotation = (item.rotation || 0) + 8;
-    if (action === 'scaleDown') item.scale = Math.max(0.6, Math.round(((item.scale || 1) - 0.15) * 100) / 100);
-    if (action === 'scaleUp') item.scale = Math.min(1.8, Math.round(((item.scale || 1) + 0.15) * 100) / 100);
-    if (action === 'front') {
-      notebookItems.splice(idx, 1);
-      notebookItems.push(item);
-    }
-    saveData();
-    renderNotebook();
-    setNbStatus('自動保存済み');
+  if (action === 'rotateLeft') item.rotation = (item.rotation || 0) - 8;
+  if (action === 'rotateRight') item.rotation = (item.rotation || 0) + 8;
+  if (action === 'scaleDown') item.scale = Math.max(0.6, Math.round(((item.scale || 1) - 0.15) * 100) / 100);
+  if (action === 'scaleUp') item.scale = Math.min(1.8, Math.round(((item.scale || 1) + 0.15) * 100) / 100);
+  if (action === 'front') {
+    notebookItems.splice(idx, 1);
+    notebookItems.push(item);
   }
+  saveData();
+  renderNotebook();
+  setNbStatus('自動保存済み');
+}
 
-  function deleteSelectedItem() {
-    if (!selectedNbId) return;
-    notebookItems = notebookItems.filter(i => i.id !== selectedNbId);
-    selectedNbId = null;
-    saveData();
-    renderNotebook();
-    setNbStatus('自動保存済み');
-    showToast('アイテムを外しました');
-  }
+function deleteSelectedItem() {
+  if (!selectedNbId) return;
+  notebookItems = notebookItems.filter(i => i.id !== selectedNbId);
+  selectedNbId = null;
+  saveData();
+  renderNotebook();
+  setNbStatus('自動保存済み');
+  showToast('アイテムを外しました');
+}
 
-  function saveNotebookPage() {
-    saveData();
-    setNbStatus('保存しました ✓');
-    showToast('手帳ページを保存しました！');
-  }
+function saveNotebookPage() {
+  saveData();
+  setNbStatus('保存しました ✓');
+  showToast('手帳ページを保存しました！');
+}
 
-  function openNotebookClearModal() {
-    document.getElementById('nb-clear-modal').classList.remove('hidden');
-  }
-  function closeNotebookClearModal() {
-    document.getElementById('nb-clear-modal').classList.add('hidden');
-  }
-  function confirmClearNotebook() {
-    notebookItems = [];
-    selectedNbId = null;
-    saveData();
-    closeNotebookClearModal();
-    renderNotebook();
-    setNbStatus('自動保存済み');
-    showToast('ページを白紙に戻しました');
-  }
+function openNotebookClearModal() {
+  document.getElementById('nb-clear-modal').classList.remove('hidden');
+}
+function closeNotebookClearModal() {
+  document.getElementById('nb-clear-modal').classList.add('hidden');
+}
+function confirmClearNotebook() {
+  notebookItems = [];
+  selectedNbId = null;
+  saveData();
+  closeNotebookClearModal();
+  renderNotebook();
+  setNbStatus('自動保存済み');
+  showToast('ページを白紙に戻しました');
+}
 
-  /* ========================================= */
-  /* ごほうび＆チケット機能                     */
-  /* ========================================= */
-  function renderRewards() {
-    const listEl = document.getElementById('rewards-list');
-    if (rewards.length === 0) {
-      listEl.innerHTML = `<div class="bg-mimo-card border border-dashed border-mimo-border p-4 text-center text-xs text-mimo-muted">まだごほうびがありません。「＋登録」から追加できます。</div>`;
-    } else {
-      listEl.innerHTML = rewards.map(r => {
-        const canRedeem = points >= r.cost;
-        return `
+/* ========================================= */
+/* ごほうび＆チケット機能                     */
+/* ========================================= */
+function renderRewards() {
+  const listEl = document.getElementById('rewards-list');
+  if (rewards.length === 0) {
+    listEl.innerHTML = `<div class="bg-mimo-card border border-dashed border-mimo-border p-4 text-center text-xs text-mimo-muted">まだごほうびがありません。「＋登録」から追加できます。</div>`;
+  } else {
+    listEl.innerHTML = rewards.map(r => {
+      const canRedeem = points >= r.cost;
+      return `
         <div class="bg-mimo-card border border-mimo-border shadow-card p-4 flex items-center justify-between gap-3">
           <div class="min-w-0">
             <p class="text-sm font-bold text-mimo-mocha truncate">${escapeHtml(r.title)}</p>
@@ -980,71 +943,71 @@ function renderNotebook() {
             ${canRedeem ? 'チケット交換' : 'あと' + (r.cost - points) + 'pt'}
           </button>
         </div>`;
-      }).join('');
-    }
-    renderTickets();
+    }).join('');
+  }
+  renderTickets();
+}
+
+function redeemReward(id) {
+  const r = rewards.find(item => item.id === id);
+  if (!r || points < r.cost) return;
+
+  points -= r.cost;
+  const serialNum = String(tickets.length + 1).padStart(4, '0');
+  const newTicket = {
+    id: 't_' + Date.now(),
+    serial: serialNum,
+    title: r.title,
+    cost: r.cost,
+    issuedAt: getShortDate(),
+    usedAt: null,
+    used: false
+  };
+  tickets.unshift(newTicket);
+
+  saveData();
+  renderPoints();
+  renderStickers();
+  renderRewards();
+
+  document.getElementById('issued-ticket-serial').textContent = `NO. ${newTicket.serial}`;
+  document.getElementById('issued-ticket-title').textContent = newTicket.title;
+  document.getElementById('issued-ticket-date').textContent = newTicket.issuedAt;
+  document.getElementById('ticket-issue-modal').classList.remove('hidden');
+}
+
+function closeTicketIssueModal() {
+  document.getElementById('ticket-issue-modal').classList.add('hidden');
+  setTicketTab('unused');
+}
+
+function setTicketTab(tab) {
+  ticketTab = tab;
+  const uBtn = document.getElementById('ticket-tab-unused');
+  const dBtn = document.getElementById('ticket-tab-used');
+  if (tab === 'unused') {
+    uBtn.className = 'py-1.5 text-xs font-bold transition bg-mimo-mocha text-mimo-card';
+    dBtn.className = 'py-1.5 text-xs font-bold transition text-mimo-muted';
+  } else {
+    dBtn.className = 'py-1.5 text-xs font-bold transition bg-mimo-mocha text-mimo-card';
+    uBtn.className = 'py-1.5 text-xs font-bold transition text-mimo-muted';
+  }
+  renderTickets();
+}
+
+function renderTickets() {
+  const unusedCount = tickets.filter(t => !t.used).length;
+  document.getElementById('unused-ticket-count').textContent = unusedCount;
+
+  const list = tickets.filter(t => ticketTab === 'unused' ? !t.used : t.used);
+  const container = document.getElementById('ticket-holder-list');
+
+  if (list.length === 0) {
+    container.innerHTML = `<div class="bg-mimo-card/70 border border-dashed border-mimo-border p-5 text-center text-xs text-mimo-muted">${ticketTab === 'unused' ? '未使用のチケットはありません。<br />ポイントが貯まったらごほうびと交換してみてね。' : 'まだ使用済みのチケットはありません。'}</div>`;
+    return;
   }
 
-  function redeemReward(id) {
-    const r = rewards.find(item => item.id === id);
-    if (!r || points < r.cost) return;
-
-    points -= r.cost;
-    const serialNum = String(tickets.length + 1).padStart(4, '0');
-    const newTicket = {
-      id: 't_' + Date.now(),
-      serial: serialNum,
-      title: r.title,
-      cost: r.cost,
-      issuedAt: getShortDate(),
-      usedAt: null,
-      used: false
-    };
-    tickets.unshift(newTicket);
-
-    saveData();
-    renderPoints();
-    renderStickers();
-    renderRewards();
-
-    document.getElementById('issued-ticket-serial').textContent = `NO. ${newTicket.serial}`;
-    document.getElementById('issued-ticket-title').textContent = newTicket.title;
-    document.getElementById('issued-ticket-date').textContent = newTicket.issuedAt;
-    document.getElementById('ticket-issue-modal').classList.remove('hidden');
-  }
-
-  function closeTicketIssueModal() {
-    document.getElementById('ticket-issue-modal').classList.add('hidden');
-    setTicketTab('unused');
-  }
-
-  function setTicketTab(tab) {
-    ticketTab = tab;
-    const uBtn = document.getElementById('ticket-tab-unused');
-    const dBtn = document.getElementById('ticket-tab-used');
-    if (tab === 'unused') {
-      uBtn.className = 'py-1.5 text-xs font-bold transition bg-mimo-mocha text-mimo-card';
-      dBtn.className = 'py-1.5 text-xs font-bold transition text-mimo-muted';
-    } else {
-      dBtn.className = 'py-1.5 text-xs font-bold transition bg-mimo-mocha text-mimo-card';
-      uBtn.className = 'py-1.5 text-xs font-bold transition text-mimo-muted';
-    }
-    renderTickets();
-  }
-
-  function renderTickets() {
-    const unusedCount = tickets.filter(t => !t.used).length;
-    document.getElementById('unused-ticket-count').textContent = unusedCount;
-
-    const list = tickets.filter(t => ticketTab === 'unused' ? !t.used : t.used);
-    const container = document.getElementById('ticket-holder-list');
-
-    if (list.length === 0) {
-      container.innerHTML = `<div class="bg-mimo-card/70 border border-dashed border-mimo-border p-5 text-center text-xs text-mimo-muted">${ticketTab === 'unused' ? '未使用のチケットはありません。<br />ポイントが貯まったらごほうびと交換してみてね。' : 'まだ使用済みのチケットはありません。'}</div>`;
-      return;
-    }
-
-    container.innerHTML = list.map(t => `
+  container.innerHTML = list.map(t => `
     <div id="ticket-card-${t.id}" class="svg-ticket-container">
       <svg class="ticket-notch-arc left" viewBox="0 0 14 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <path d="M 1 1 A 12 12 0 0 1 1 25" stroke="${t.used ? '#B5A798' : '#C87F65'}" stroke-width="1.5" />
@@ -1093,22 +1056,22 @@ function renderNotebook() {
       </div>
     </div>
   `).join('');
-  }
+}
 
-  function useTicket(id) {
-    const t = tickets.find(item => item.id === id);
-    if (!t || t.used) return;
+function useTicket(id) {
+  const t = tickets.find(item => item.id === id);
+  if (!t || t.used) return;
 
-    t.used = true;
-    t.usedAt = getShortDate();
-    saveData();
+  t.used = true;
+  t.usedAt = getShortDate();
+  saveData();
 
-    const card = document.getElementById(`ticket-card-${id}`);
-    if (card) {
-      const inner = card.querySelector('.border-dashed');
-      const stamp = document.createElement('div');
-      stamp.className = 'animate-slam-stamp pointer-events-none absolute top-1/2 left-1/2 z-20';
-      stamp.innerHTML = `
+  const card = document.getElementById(`ticket-card-${id}`);
+  if (card) {
+    const inner = card.querySelector('.border-dashed');
+    const stamp = document.createElement('div');
+    stamp.className = 'animate-slam-stamp pointer-events-none absolute top-1/2 left-1/2 z-20';
+    stamp.innerHTML = `
       <svg class="w-24 h-24 text-mimo-terracotta" viewBox="0 0 120 120" fill="none" stroke="currentColor">
         <circle cx="60" cy="60" r="46" stroke-width="2.5" />
         <circle cx="60" cy="60" r="38" stroke-width="1.2" stroke-dasharray="3 3" />
@@ -1118,184 +1081,182 @@ function renderNotebook() {
         <text x="60" y="37" text-anchor="middle" font-size="9" font-family="Zen Kaku Gothic New, sans-serif" font-weight="700" fill="currentColor" stroke="none">使用済み</text>
         <text x="60" y="88" text-anchor="middle" font-size="8" font-family="DM Sans, sans-serif" fill="currentColor" stroke="none">${t.usedAt}</text>
       </svg>`;
-      inner.appendChild(stamp);
-    }
-
-    showToast('ごほうびチケットを使用しました！お楽しみください');
-    setTimeout(() => renderTickets(), 950);
+    inner.appendChild(stamp);
   }
 
-  function deleteReward(id) {
-    rewards = rewards.filter(r => r.id !== id);
-    saveData();
-    renderRewards();
-    showToast('ごほうびを削除しました');
-  }
+  showToast('ごほうびチケットを使用しました！お楽しみください');
+  setTimeout(() => renderTickets(), 950);
+}
 
-  function openRewardModal() { document.getElementById('reward-modal').classList.remove('hidden'); }
-  function closeRewardModal() { document.getElementById('reward-modal').classList.add('hidden'); }
-  function saveReward(e) {
-    e.preventDefault();
-    const title = document.getElementById('input-r-title').value.trim();
-    const cost = parseInt(document.getElementById('input-r-cost').value, 10) || 30;
-    const note = document.getElementById('input-r-note').value.trim();
-    if (!title) return;
-    rewards.unshift({ id: 'r_' + Date.now(), title, cost, note });
-    saveData();
-    closeRewardModal();
-    renderRewards();
-    showToast('ごほうびを登録しました');
-    e.target.reset();
-  }
+function deleteReward(id) {
+  rewards = rewards.filter(r => r.id !== id);
+  saveData();
+  renderRewards();
+  showToast('ごほうびを削除しました');
+}
 
-  function setChallengeFilter(f) {
-    challengeFilter = f;
-    const a = document.getElementById('filter-active');
-    const p = document.getElementById('filter-paused');
-    if (f === 'active') {
-      a.className = 'text-xs font-bold px-4 py-1.5 border transition bg-mimo-mocha text-mimo-card border-mimo-mocha';
-      p.className = 'text-xs font-bold px-4 py-1.5 border transition bg-mimo-card text-mimo-muted border-mimo-border';
-    } else {
-      p.className = 'text-xs font-bold px-4 py-1.5 border transition bg-mimo-mocha text-mimo-card border-mimo-mocha';
-      a.className = 'text-xs font-bold px-4 py-1.5 border transition bg-mimo-card text-mimo-muted border-mimo-border';
-    }
-    renderAllChallenges();
-  }
+function openRewardModal() { document.getElementById('reward-modal').classList.remove('hidden'); }
+function closeRewardModal() { document.getElementById('reward-modal').classList.add('hidden'); }
+function saveReward(e) {
+  e.preventDefault();
+  const title = document.getElementById('input-r-title').value.trim();
+  const cost = parseInt(document.getElementById('input-r-cost').value, 10) || 30;
+  const note = document.getElementById('input-r-note').value.trim();
+  if (!title) return;
+  rewards.unshift({ id: 'r_' + Date.now(), title, cost, note });
+  saveData();
+  closeRewardModal();
+  renderRewards();
+  showToast('ごほうびを登録しました');
+  e.target.reset();
+}
 
-  function togglePause(id) {
+function setChallengeFilter(f) {
+  challengeFilter = f;
+  const a = document.getElementById('filter-active');
+  const p = document.getElementById('filter-paused');
+  if (f === 'active') {
+    a.className = 'text-xs font-bold px-4 py-1.5 border transition bg-mimo-mocha text-mimo-card border-mimo-mocha';
+    p.className = 'text-xs font-bold px-4 py-1.5 border transition bg-mimo-card text-mimo-muted border-mimo-border';
+  } else {
+    p.className = 'text-xs font-bold px-4 py-1.5 border transition bg-mimo-mocha text-mimo-card border-mimo-mocha';
+    a.className = 'text-xs font-bold px-4 py-1.5 border transition bg-mimo-card text-mimo-muted border-mimo-border';
+  }
+  renderAllChallenges();
+}
+
+function togglePause(id) {
+  const t = challenges.find(c => c.id === id);
+  if (!t) return;
+  t.paused = !t.paused;
+  saveData();
+  renderAllChallenges();
+  renderHomeChallenges();
+  showToast(t.paused ? 'お休みにしました' : '再開しました');
+}
+
+function openChallengeModal(id = null) {
+  const modal = document.getElementById('challenge-modal');
+  const titleEl = document.getElementById('challenge-modal-title');
+  if (id) {
     const t = challenges.find(c => c.id === id);
     if (!t) return;
-    t.paused = !t.paused;
-    saveData();
-    renderAllChallenges();
-    renderHomeChallenges();
-    showToast(t.paused ? 'お休みにしました' : '再開しました');
+    titleEl.textContent = 'チャレンジを編集';
+    document.getElementById('edit-challenge-id').value = t.id;
+    document.getElementById('input-c-title').value = t.title;
+    document.getElementById('input-c-freq').value = t.frequency;
+    document.getElementById('input-c-points').value = String(t.points);
+    document.getElementById('input-c-note').value = t.note || '';
+  } else {
+    titleEl.textContent = 'チャレンジを追加';
+    document.getElementById('edit-challenge-id').value = '';
+    document.getElementById('input-c-title').value = '';
+    document.getElementById('input-c-freq').value = '毎日';
+    document.getElementById('input-c-points').value = '10';
+    document.getElementById('input-c-note').value = '';
   }
+  modal.classList.remove('hidden');
+}
+function closeChallengeModal() { document.getElementById('challenge-modal').classList.add('hidden'); }
 
-  function openChallengeModal(id = null) {
-    const modal = document.getElementById('challenge-modal');
-    const titleEl = document.getElementById('challenge-modal-title');
-    if (id) {
-      const t = challenges.find(c => c.id === id);
-      if (!t) return;
-      titleEl.textContent = 'チャレンジを編集';
-      document.getElementById('edit-challenge-id').value = t.id;
-      document.getElementById('input-c-title').value = t.title;
-      document.getElementById('input-c-freq').value = t.frequency;
-      document.getElementById('input-c-points').value = String(t.points);
-      document.getElementById('input-c-note').value = t.note || '';
-    } else {
-      titleEl.textContent = 'チャレンジを追加';
-      document.getElementById('edit-challenge-id').value = '';
-      document.getElementById('input-c-title').value = '';
-      document.getElementById('input-c-freq').value = '毎日';
-      document.getElementById('input-c-points').value = '10';
-      document.getElementById('input-c-note').value = '';
-    }
-    modal.classList.remove('hidden');
+function saveChallenge(e) {
+  e.preventDefault();
+  const id = document.getElementById('edit-challenge-id').value;
+  const title = document.getElementById('input-c-title').value.trim();
+  const frequency = document.getElementById('input-c-freq').value;
+  const pts = parseInt(document.getElementById('input-c-points').value, 10);
+  const note = document.getElementById('input-c-note').value.trim();
+  if (!title) return;
+
+  if (id) {
+    const t = challenges.find(c => c.id === id);
+    if (t) { t.title = title; t.frequency = frequency; t.points = pts; t.note = note; }
+    showToast('チャレンジを更新しました');
+  } else {
+    challenges.unshift({ id: 'c_' + Date.now(), title, frequency, points: pts, note, paused: false });
+    showToast('チャレンジを追加しました');
   }
-  function closeChallengeModal() { document.getElementById('challenge-modal').classList.add('hidden'); }
+  saveData();
+  closeChallengeModal();
+  renderHomeChallenges();
+  renderAllChallenges();
+}
 
-  function saveChallenge(e) {
-    e.preventDefault();
-    const id = document.getElementById('edit-challenge-id').value;
-    const title = document.getElementById('input-c-title').value.trim();
-    const frequency = document.getElementById('input-c-freq').value;
-    const pts = parseInt(document.getElementById('input-c-points').value, 10);
-    const note = document.getElementById('input-c-note').value.trim();
-    if (!title) return;
+function openDeleteModal(id) { deleteTargetId = id; document.getElementById('delete-modal').classList.remove('hidden'); }
+function closeDeleteModal() { deleteTargetId = null; document.getElementById('delete-modal').classList.add('hidden'); }
+function confirmDeleteChallenge() {
+  if (!deleteTargetId) return;
+  challenges = challenges.filter(c => c.id !== deleteTargetId);
+  saveData();
+  closeDeleteModal();
+  renderHomeChallenges();
+  renderAllChallenges();
+  showToast('削除しました');
+}
 
-    if (id) {
-      const t = challenges.find(c => c.id === id);
-      if (t) { t.title = title; t.frequency = frequency; t.points = pts; t.note = note; }
-      showToast('チャレンジを更新しました');
-    } else {
-      challenges.unshift({ id: 'c_' + Date.now(), title, frequency, points: pts, note, paused: false });
-      showToast('チャレンジを追加しました');
-    }
-    saveData();
-    closeChallengeModal();
-    renderHomeChallenges();
-    renderAllChallenges();
-  }
-
-  function openDeleteModal(id) { deleteTargetId = id; document.getElementById('delete-modal').classList.remove('hidden'); }
-  function closeDeleteModal() { deleteTargetId = null; document.getElementById('delete-modal').classList.add('hidden'); }
-  function confirmDeleteChallenge() {
-    if (!deleteTargetId) return;
-    challenges = challenges.filter(c => c.id !== deleteTargetId);
-    saveData();
-    closeDeleteModal();
-    renderHomeChallenges();
-    renderAllChallenges();
-    showToast('削除しました');
-  }
-
-  function switchTab(tab) {
-    ['home', 'challenges', 'stickers', 'rewards'].forEach(t => {
-      document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
-    });
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      if (btn.dataset.tab === tab) {
-        btn.classList.add('text-mimo-mocha');
-        btn.classList.remove('text-mimo-muted/60');
-      } else {
-        btn.classList.remove('text-mimo-mocha');
-        btn.classList.add('text-mimo-muted/60');
-      }
-    });
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }
-
-  function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, s => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[s]));
-  }
-
-  window.addEventListener('DOMContentLoaded', () => {
-    loadData();
-    renderHeader();
-    renderPoints();
-    renderHomeChallenges();
-    renderAllChallenges();
-    renderStickers();
-    renderRewards();
-    initNotebookCanvasEvents();
-    setStickerSubTab('notebook');
-    switchTab('home');
+function switchTab(tab) {
+  ['home', 'challenges', 'stickers', 'rewards'].forEach(t => {
+    document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
   });
-
-  let isScreenshotMode = false;
-
-  function toggleScreenshotMode() {
-    isScreenshotMode = !isScreenshotMode;
-    selectedNbId = null;
-    document.body.classList.toggle('screenshot-mode', isScreenshotMode);
-    renderNotebook();
-    showToast(isScreenshotMode ? 'スクショモードON' : 'スクショモードを解除しました');
-  }
-
-  async function shareExportedImage() {
-    try {
-      if (!exportedImageBlob && exportedImageUrl) {
-        const res = await fetch(exportedImageUrl);
-        exportedImageBlob = await res.blob();
-      }
-      if (exportedImageBlob && navigator.share) {
-        const file = new File([exportedImageBlob], 'mimo-page.png', { type: 'image/png' });
-        if (!navigator.canShare || navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file],
-            title: 'mimo 手帳ページ'
-          });
-          return;
-        }
-      }
-      showToast('共有非対応のため、画像を長押しして保存してください');
-    } catch (err) {
-      if (err && err.name === 'AbortError') return;
-      console.error('shareExportedImage error:', err);
-      showToast('共有を開けませんでした。画像を長押しして保存してください');
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    if (btn.dataset.tab === tab) {
+      btn.classList.add('text-mimo-mocha');
+      btn.classList.remove('text-mimo-muted/60');
+    } else {
+      btn.classList.remove('text-mimo-mocha');
+      btn.classList.add('text-mimo-muted/60');
     }
+  });
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, s => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[s]));
+}
+
+function toggleScreenshotMode() {
+  isScreenshotMode = !isScreenshotMode;
+  selectedNbId = null;
+  document.body.classList.toggle('screenshot-mode', isScreenshotMode);
+  renderNotebook();
+  showToast(isScreenshotMode ? 'スクショモードON' : 'スクショモードを解除しました');
+}
+
+async function shareExportedImage() {
+  try {
+    if (!exportedImageBlob && exportedImageUrl) {
+      const res = await fetch(exportedImageUrl);
+      exportedImageBlob = await res.blob();
+    }
+    if (exportedImageBlob && navigator.share) {
+      const file = new File([exportedImageBlob], 'mimo-page.png', { type: 'image/png' });
+      if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: 'mimo 手帳ページ'
+        });
+        return;
+      }
+    }
+    showToast('共有非対応のため、画像を長押しして保存してください');
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    console.error('shareExportedImage error:', err);
+    showToast('共有を開けませんでした。画像を長押しして保存してください');
   }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  loadData();
+  renderHeader();
+  renderPoints();
+  renderHomeChallenges();
+  renderAllChallenges();
+  renderStickers();
+  renderRewards();
+  initNotebookCanvasEvents();
+  setStickerSubTab('notebook');
+  switchTab('home');
+});
