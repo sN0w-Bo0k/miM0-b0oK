@@ -8,9 +8,6 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- html2canvas（手帳ページのPNG書き出し用） -->
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-
   <!-- Google Fonts: Zen Kaku Gothic New, Cormorant Garamond, DM Sans, 手書き系（Klee One / Caveat / Yomogi） -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -67,6 +64,11 @@
       <span class="w-2 h-2 rounded-full bg-mimo-terracotta inline-block"></span>
       <span id="toast-message"></span>
     </div>
+
+    <!-- スクショモードから元に戻るボタン（スクショモード中のみ表示） -->
+    <button id="exit-screenshot-btn" type="button" onclick="toggleScreenshotMode()" class="exit-screenshot-btn bg-mimo-mocha/90 text-mimo-card text-xs font-bold px-5 py-2.5 rounded-full shadow-toast border border-mimo-kraft/30 hover:bg-mimo-olive active:scale-95 transition">
+      ← 元に戻る
+    </button>
 
     <!-- メインコンテンツ -->
     <main class="px-5 pt-6 space-y-6">
@@ -218,7 +220,7 @@
 
         <!-- A. コラージュ手帳ページ -->
         <div id="panel-notebook" class="space-y-3.5">
-<!-- ツールバー -->
+          <!-- ツールバー -->
           <div class="bg-mimo-card border border-mimo-border shadow-card p-2.5 space-y-2.5 nb-toolbar">
             <!-- 月別＋ページ切り替え -->
             <div class="flex items-center justify-between gap-2 pb-2 border-b border-dashed border-mimo-border">
@@ -235,7 +237,7 @@
               </div>
             </div>
 
-            <!-- 紙面切り替え（ドット / 無地 / 方眼）＋ 保存・書き出し -->
+            <!-- 紙面切り替え（ドット / 無地 / 方眼）＋ スクショ・保存・全消去 -->
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <div class="flex items-center gap-1">
                 <button id="paper-btn-dot" onclick="setNotebookPaper('dot')" class="px-2 py-1 text-[10px] font-bold border transition bg-mimo-mocha text-mimo-card border-mimo-mocha">ドット</button>
@@ -243,11 +245,8 @@
                 <button id="paper-btn-grid" onclick="setNotebookPaper('grid')" class="px-2 py-1 text-[10px] font-bold border transition bg-mimo-bg text-mimo-muted border-mimo-border">方眼</button>
               </div>
               <div class="flex items-center gap-1.5">
-                <button type="button" onclick="toggleScreenshotMode()" class="bg-mimo-bg border border-mimo-border text-mimo-mocha text-[10px] font-bold px-2.5 py-1.5 hover:border-mimo-mocha transition">
+                <button type="button" onclick="toggleScreenshotMode()" class="bg-mimo-terracotta text-mimo-card text-[10px] font-bold px-2.5 py-1.5 shadow-card hover:opacity-90 active:scale-95 transition">
                   スクショする
-                </button>
-                <button onclick="exportNotebookImage()" class="bg-mimo-terracotta text-mimo-card text-[10px] font-bold px-2.5 py-1.5 shadow-card hover:opacity-90 active:scale-95 transition">
-                  画像保存
                 </button>
                 <button id="nb-save-btn" onclick="saveNotebookPage()" class="bg-mimo-olive text-mimo-card text-[10px] font-bold px-2.5 py-1.5 shadow-card hover:opacity-90 active:scale-95 transition">
                   保存
@@ -285,11 +284,8 @@
           <!-- 手帳キャンバス本体（上部をフラットなダブルクリップで留める） -->
           <div class="relative pt-8">
             <svg class="w-[64px] h-[54px] absolute top-0 left-1/2 -translate-x-1/2 z-20 pointer-events-none" style="filter: drop-shadow(0 2px 3px rgba(62, 51, 43, 0.14));" viewBox="0 0 64 54" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <!-- 本体（紙を挟むオリーブ色のクリップ部分） -->
               <rect x="11" y="21" width="42" height="26" rx="4" fill="#5E6A52" />
-              <!-- 下端の折り返しリップ -->
               <rect x="9" y="42" width="46" height="6" rx="3" fill="#49533F" />
-              <!-- 金属の持ち手（フラット＆可愛い丸みフォルム） -->
               <path d="M22 44 L26 19 C25.5 14 21 12.5 21 8.5 C21 4.5 25.5 2.5 32 2.5 C38.5 2.5 43 4.5 43 8.5 C43 12.5 38.5 14 38 19 L42 44" stroke="#A68966" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
             <div id="notebook-canvas" class="notebook-canvas relative w-full h-[430px] border border-mimo-border shadow-paper overflow-hidden select-none">
@@ -686,30 +682,6 @@
         <div class="flex gap-2.5">
           <button onclick="closeNotebookClearModal()" class="flex-1 bg-mimo-bg border border-mimo-border text-mimo-muted text-xs font-bold py-2.5">やめておく</button>
           <button onclick="confirmClearNotebook()" class="flex-1 bg-mimo-terracotta text-mimo-card text-xs font-bold py-2.5">白紙にする</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 9. 手帳：画像保存プレビューモーダル（iPhone長押し保存対応） -->
-    <div id="nb-export-modal" class="hidden fixed inset-0 bg-mimo-mocha/55 backdrop-blur-[2px] z-[220] flex items-center justify-center p-5">
-      <div class="bg-mimo-card w-full max-w-[360px] border-2 border-mimo-mocha shadow-2xl p-4 space-y-3 text-center">
-        <div class="flex items-center justify-between border-b border-dashed border-mimo-border pb-2">
-          <h3 class="text-sm font-bold text-mimo-mocha">画像を保存</h3>
-          <button onclick="closeNbExportModal()" class="text-mimo-muted text-lg px-1">✕</button>
-        </div>
-        <div class="bg-mimo-bg border border-mimo-border p-1.5 max-h-[55vh] overflow-auto">
-          <img id="nb-export-preview" src="" alt="書き出し画像" class="w-full h-auto block mx-auto" />
-        </div>
-        <p class="text-[11px] text-mimo-muted leading-relaxed">
-          iPhoneは上の画像を<strong>長押し →「写真に保存」</strong>でも<br />カメラロールに保存できます。
-        </p>
-        <div class="flex gap-2">
-          <button id="nb-share-btn" onclick="shareExportedImage()" class="flex-1 bg-mimo-olive text-mimo-card text-xs font-bold py-2.5">
-            共有 / 写真に保存
-          </button>
-          <a id="nb-download-link" download="mimo-page.png" class="flex-1 bg-mimo-mocha text-mimo-card text-xs font-bold py-2.5 flex items-center justify-center">
-            ダウンロード
-          </a>
         </div>
       </div>
     </div>
