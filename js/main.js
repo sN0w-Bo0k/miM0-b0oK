@@ -18,6 +18,30 @@ let notebookPages = [];
 let currentNbMonth = getCurrentMonthKey();
 let currentNbPageId = null;
 let isScreenshotMode = false;
+let showClipInScreenshot = true;
+
+function toggleScreenshotClip() {
+  showClipInScreenshot = !showClipInScreenshot;
+  updateScreenshotClipState();
+  showToast(showClipInScreenshot ? 'クリップを表示しました' : 'クリップを隠しました');
+}
+
+function updateScreenshotClipState() {
+  const clipEl =
+    document.getElementById('notebook-clip') ||
+    document.querySelector('.notebook-clip, .double-clip');
+  const toggleBtn = document.getElementById('nb-clip-toggle-btn');
+
+  if (toggleBtn) {
+    toggleBtn.classList.toggle('hidden', !isScreenshotMode);
+    toggleBtn.textContent = showClipInScreenshot ? 'クリップ: ON' : 'クリップ: OFF';
+  }
+
+  if (clipEl) {
+    const shouldHide = isScreenshotMode && !showClipInScreenshot;
+    clipEl.classList.toggle('hidden', shouldHide);
+  }
+}
 
 const NB_HISTORY_LIMIT = 25;
 let nbHistoryMap = {}; // { [pageId]: { undo: string[], redo: string[] } }
@@ -1285,6 +1309,7 @@ function toggleScreenshotMode() {
   isScreenshotMode = !isScreenshotMode;
   selectedNbId = null;
   document.body.classList.toggle('screenshot-mode', isScreenshotMode);
+  updateScreenshotClipState();
   renderNotebook();
   showToast(isScreenshotMode ? 'スクショモードON' : 'スクショモードを解除しました');
 }
