@@ -44,7 +44,13 @@ const COLLAGE_CATALOG = [
   { id: 'm_terra', kind: 'tape_terra', label: 'テラコッタ水玉マステ', img: 'images/collage/m_terra.png' },
   { id: 'tag_kraft', kind: 'tag', label: 'クラフト値札タグ', text: 'NOTE NO.01', img: 'images/collage/tag_kraft.png' },
   { id: 'p_kraft', kind: 'kraft', label: 'クラフト紙の切れ端', text: 'KEEP GOING', img: 'images/collage/p_kraft.png' },
-  { id: 'p_news', kind: 'newspaper', label: '英字新聞の切り抜き', headline: 'THE DAILY MIMO', body: 'Quiet mornings & small victories.', img: 'images/collage/p_news.png' }
+  { id: 'p_news', kind: 'newspaper', label: '英字新聞の切り抜き', headline: 'THE DAILY MIMO', body: 'Quiet mornings & small victories.', img: 'images/collage/p_news.png' },
+
+  // 追加：透過PNGコラージュ素材（既存SVGは維持）
+  { id: 'c_stamp_h', kind: 'image', label: '英国切手（横）', img: 'images/collage/postage-stamp_h.png', maxW: 110, maxH: 70 },
+  { id: 'c_stamp_v', kind: 'image', label: '英国切手（縦）', img: 'images/collage/postage-stamp_v.png', maxW: 70, maxH: 110 },
+  { id: 'c_price_tag', kind: 'image', label: 'ヴィンテージ値札', img: 'images/collage/price-tag.png', maxW: 100, maxH: 130 },
+  { id: 'c_news_png', kind: 'image', label: '新聞切り抜き（PNG）', img: 'images/collage/newspaper.png', maxW: 170, maxH: 130, imgClass: 'nb-blend-multiply' }
 ];
 
 /* 英国風・レトロスタンプ（すべて英語＋日付入り） */

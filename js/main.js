@@ -577,6 +577,30 @@ function setNbStatus(text) {
 
 function renderCollageHtml(col) {
   if (!col) return '';
+
+  const maxW = col.maxW || 150;
+  const maxH = col.maxH || 110;
+
+  if (col.kind === 'image') {
+    const label = escapeHtml(col.label || '素材');
+    const extraCls = col.imgClass || '';
+    return `
+      <span class="relative inline-flex items-center justify-center">
+        <img
+          src="${col.img}"
+          alt="${label}"
+          style="max-width:${maxW}px; max-height:${maxH}px;"
+          class="object-contain pointer-events-none drop-shadow-sm ${extraCls}"
+          onload="if(this.nextElementSibling) this.nextElementSibling.style.display='none'"
+          onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';"
+        />
+        <span class="hidden items-center justify-center px-3 py-2 border border-dashed border-mimo-border bg-mimo-bg/80 text-[10px] font-bold text-mimo-muted">
+          ${label}
+        </span>
+      </span>
+    `;
+  }
+
   let fallback = '';
   if (col.kind === 'tape_olive') {
     fallback = `<div class="collage-tape-olive"></div>`;
@@ -597,7 +621,7 @@ function renderCollageHtml(col) {
   if (!col.img) return fallback;
   return `
     <span class="relative inline-flex items-center justify-center">
-      <img src="${col.img}" alt="${escapeHtml(col.label)}" class="max-w-[150px] max-h-[110px] object-contain pointer-events-none" onload="this.nextElementSibling.style.display='none'" onerror="this.remove()" />
+      <img src="${col.img}" alt="${escapeHtml(col.label)}" style="max-width:${maxW}px; max-height:${maxH}px;" class="object-contain pointer-events-none" onload="this.nextElementSibling.style.display='none'" onerror="this.remove()" />
       <span class="collage-fallback">${fallback}</span>
     </span>
   `;
@@ -830,9 +854,11 @@ function openNbPicker(mode) {
     title.textContent = 'コラージュ素材を選ぶ';
     grid.className = 'grid grid-cols-2 gap-2.5 overflow-y-auto py-1';
     grid.innerHTML = COLLAGE_CATALOG.map(col => `
-      <button onclick="addNotebookCollage('${col.id}')" class="border border-dashed border-mimo-border bg-mimo-bg/70 hover:bg-mimo-kraft/40 p-3 flex flex-col items-center justify-center gap-2 transition min-h-[96px]">
-        <div class="pointer-events-none scale-90">${renderCollageHtml(col)}</div>
-        <span class="text-[10px] font-bold text-mimo-mocha">${col.label}</span>
+      <button onclick="addNotebookCollage('${col.id}')" class="border border-dashed border-mimo-border bg-mimo-bg/70 hover:bg-mimo-kraft/40 p-2.5 flex flex-col items-center justify-between gap-1.5 transition min-h-[118px]">
+        <div class="nb-picker-thumb w-full h-20 flex items-center justify-center overflow-hidden pointer-events-none">
+          ${renderCollageHtml(col)}
+        </div>
+        <span class="text-[10px] font-bold text-mimo-mocha leading-tight">${col.label}</span>
       </button>
     `).join('');
   } else {

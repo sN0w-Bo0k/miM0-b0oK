@@ -168,6 +168,11 @@ html, body {
   box-shadow: 0 1px 3px rgba(62, 51, 43, 0.12);
 }
 
+img.nb-blend-multiply {
+  opacity: 0.9;
+  mix-blend-mode: multiply;
+}
+
 /* クラフト値札タグ：左側に透過の丸い穴＋文字をタグ中央配置＋改行防止 */
 .collage-tag {
   background-color: #E6D8C3;
@@ -201,6 +206,21 @@ html, body {
   padding: 8px 10px;
   clip-path: polygon(0% 3%, 35% 0%, 70% 4%, 100% 1%, 99% 97%, 66% 100%, 30% 96%, 1% 99%);
   box-shadow: 0 2px 5px rgba(62, 51, 43, 0.08);
+}
+
+/* コラージュピッカー内のサムネイルを枠内に揃える */
+.nb-picker-thumb img {
+  max-width: 100% !important;
+  max-height: 80px !important;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.nb-picker-thumb .collage-newspaper,
+.nb-picker-thumb .collage-kraft,
+.nb-picker-thumb .collage-tag {
+  max-height: 76px;
+  overflow: hidden;
 }
 
 /* シール交換ショップ：13本の縦長スカラップひさし */
