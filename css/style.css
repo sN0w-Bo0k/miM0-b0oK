@@ -100,6 +100,19 @@ html, body {
   box-shadow: 0 2px 6px rgba(62, 51, 43, 0.14);
 }
 
+/* 透過PNGシール表示時は丸い背景・枠線・角丸を外し、シール自体の影を活かす */
+.sticker-diecut.has-image {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+.sticker-diecut.has-image img {
+  filter: drop-shadow(0 1px 1.8px rgba(62, 51, 43, 0.20));
+}
+
 /* 手帳コラージュキャンバス */
 .notebook-canvas {
   background-color: #FAF6EE;
@@ -372,4 +385,17 @@ body.screenshot-mode .exit-screenshot-btn {
 }
 body.screenshot-mode .app-shell {
   padding-bottom: 84px;
+}
+
+.nb-sticker-wrap.has-image {
+  border-radius: 0 !important;
+  width: auto;
+  height: auto;
+  padding: 0 !important;
+}
+.nb-sticker-wrap.has-image img {
+  max-width: 112px;
+  max-height: 112px;
+  width: auto;
+  height: auto;
 }

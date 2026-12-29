@@ -331,7 +331,7 @@ function stickerVisualHtml(s, sizeClass = 'text-3xl') {
   const icon = s ? s.icon : '🌼';
   const label = s ? escapeHtml(s.label) : 'sticker';
   const imgHtml = (s && s.img)
-    ? `<img src="${s.img}" alt="${label}" class="w-full h-full object-contain pointer-events-none" onload="this.nextElementSibling.style.display='none'; const w=this.closest('.sticker-diecut'); if(w) w.classList.add('has-image');" onerror="this.remove()" />`
+    ? `<img src="${s.img}" alt="${label}" class="w-full h-full object-contain pointer-events-none" onload="this.nextElementSibling.style.display='none'; const w=this.closest('.sticker-diecut'); if(w) w.classList.add('has-image'); const wrap=this.closest('.nb-sticker-wrap'); if(wrap) wrap.classList.add('has-image');" onerror="this.remove()" />`
     : '';
   return `
     <span class="relative w-full h-full flex items-center justify-center">
@@ -728,7 +728,7 @@ function renderNotebook() {
 
     if (item.type === 'sticker') {
       const s = STICKER_CATALOG.find(cat => cat.id === item.refId);
-      el.innerHTML = `<div class="nb-sticker-wrap rounded-full sticker-diecut flex items-center justify-center overflow-hidden p-1">${stickerVisualHtml(s, 'text-3xl')}</div>`;
+      el.innerHTML = `<div class="nb-sticker-wrap w-16 h-16 rounded-full sticker-diecut flex items-center justify-center overflow-hidden p-1">${stickerVisualHtml(s, 'text-3xl')}</div>`;
     } else if (item.type === 'collage') {
       const col = COLLAGE_CATALOG.find(cat => cat.id === item.refId);
       el.innerHTML = renderCollageHtml(col);
