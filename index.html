@@ -205,6 +205,15 @@
           </span>
         </header>
 
+       <button
+          id="nb-clip-toggle-btn"
+          type="button"
+          onclick="toggleScreenshotClip()"
+          class="hidden px-2.5 py-1 text-[10px] font-bold border border-mimo-border bg-mimo-bg text-mimo-mocha"
+          >
+          クリップ: ON
+        </button>
+
         <!-- サブタブ -->
         <div class="grid grid-cols-3 border border-mimo-mocha bg-mimo-card nb-subtabs">
           <button id="subtab-notebook" onclick="setStickerSubTab('notebook')" class="py-2 text-xs font-bold transition bg-mimo-mocha text-mimo-card">
@@ -237,7 +246,7 @@
                 <button id="nb-delete-page-btn" onclick="openNotebookPageDeleteModal()" class="px-2 h-6 bg-mimo-terracottaLight border border-mimo-terracotta/40 text-mimo-terracotta text-[10px] font-bold hover:opacity-80 disabled:opacity-40 disabled:pointer-events-none" title="このページを削除">削除</button>
               </div>
             </div>
-
+           
             <!-- 紙面切り替え（ドット / 無地 / 方眼）＋ スクショ・保存・全消去 -->
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <div class="flex items-center gap-1">
@@ -292,7 +301,7 @@
 
           <!-- 手帳キャンバス本体（上部をフラットなダブルクリップで留める） -->
           <div class="relative pt-8">
-            <svg class="w-[64px] h-[54px] absolute top-0 left-1/2 -translate-x-1/2 z-20 pointer-events-none" style="filter: drop-shadow(0 2px 3px rgba(62, 51, 43, 0.14));" viewBox="0 0 64 54" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <svg id="notebook-clip" class="w-[64px] h-[54px] absolute top-0 left-1/2 -translate-x-1/2 z-20 pointer-events-none" style="filter: drop-shadow(0 2px 3px rgba(62, 51, 43, 0.14));" viewBox="0 0 64 54" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <rect x="11" y="21" width="42" height="26" rx="4" fill="#5E6A52" />
               <rect x="9" y="42" width="46" height="6" rx="3" fill="#49533F" />
               <path d="M22 44 L26 19 C25.5 14 21 12.5 21 8.5 C21 4.5 25.5 2.5 32 2.5 C38.5 2.5 43 4.5 43 8.5 C43 12.5 38.5 14 38 19 L42 44" stroke="#A68966" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
@@ -301,7 +310,8 @@
               <div id="notebook-empty-hint" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-6">
                 <p class="font-serif italic text-xl text-mimo-mocha/35">My Collage Page</p>
                 <p class="text-[11px] text-mimo-muted/75 mt-1 leading-relaxed">
-                  シール・マステやタグ等の素材・英国風スタンプ・手書き文字を<br />
+                  シール・マステや<br />
+                  タグ等の素材・英国風スタンプ・手書き文字を<br />
                   指やマウスで自由に重ねてみよう
                 </p>
               </div>
@@ -316,13 +326,13 @@
               <button onclick="transformSelectedItem('rotateLeft')" class="px-2 py-1 text-[11px] font-bold bg-mimo-bg border border-mimo-border text-mimo-mocha" title="左に傾ける">
                 <svg class="w-[18px] h-[18px] text-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M3.8 11.2a8.3 8.3 0 1 1 2.1 5.6" />
-                  <path d="M1.4 11.2l2.4 2.3 2.5-2.2" />
+                  <path d="M1.5 9.2 3.8 11.2 6.2 9.4" />
                 </svg>
               </button>
               <button onclick="transformSelectedItem('rotateRight')" class="px-2 py-1 text-[11px] font-bold bg-mimo-bg border border-mimo-border text-mimo-mocha" title="右に傾ける">
                 <svg class="w-[18px] h-[18px] text-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M20.2 11.2a8.3 8.3 0 1 0-2.1 5.6" />
-                  <path d="M22.6 11.2l-2.4 2.3-2.5-2.2" />
+                  <path d="M22.5 9.2 20.2 11.2 17.8 9.4" />
                 </svg>
               </button>
               <button onclick="transformSelectedItem('scaleDown')" class="px-2 py-1 text-[11px] font-bold bg-mimo-bg border border-mimo-border text-mimo-mocha" title="小さくする">−</button>
