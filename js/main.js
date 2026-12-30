@@ -211,12 +211,21 @@ function showToast(msg) {
 function renderHeader() {
   const now = new Date();
   const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+  const dayOfWeek = now.getDay();
   document.getElementById('header-date').textContent =
-    `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')} ${days[now.getDay()]}`;
+    `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')} ${days[dayOfWeek]}`;
 
-  const msgIndex = (now.getFullYear() + now.getMonth() + now.getDate()) % DAILY_MESSAGES.length;
+  const seed = now.getFullYear() + now.getMonth() + now.getDate();
+  let pool = DAILY_MESSAGES;
+  if (dayOfWeek === 0 && Array.isArray(SUNDAY_MESSAGES) && SUNDAY_MESSAGES.length > 0) {
+    pool = SUNDAY_MESSAGES;
+  } else if (dayOfWeek === 1 && Array.isArray(MONDAY_MESSAGES) && MONDAY_MESSAGES.length > 0) {
+    pool = MONDAY_MESSAGES;
+  }
+
+  const msgIndex = seed % pool.length;
   localStorage.setItem(STORAGE_KEYS.MSG_INDEX, String(msgIndex));
-  document.getElementById('daily-message').textContent = DAILY_MESSAGES[msgIndex];
+  document.getElementById('daily-message').textContent = pool[msgIndex];
 }
 
 function renderPoints() {
@@ -994,6 +1003,10 @@ function transformSelectedItem(action) {
   if (action === 'front') {
     notebookItems.splice(idx, 1);
     notebookItems.push(item);
+  }
+  if (action === 'back') {
+    notebookItems.splice(idx, 1);
+    notebookItems.unshift(item);
   }
   saveData();
   renderNotebook();

@@ -16,7 +16,29 @@ const DAILY_MESSAGES = [
   'お休みの日も、あなたの大切な一日。',
   '今日もここを開いてくれてありがとう。',
   'できることから、ひとつずつ。',
-  '深呼吸ひとつでも、素敵な前進。'
+  '深呼吸ひとつでも、素敵な前進。',
+  '完璧じゃなくて大丈夫。今のペースで。',
+  '小さな「できた」を、今日もひとつ。',
+  '温かい飲み物と一緒に、ひと息どうぞ。',
+  '迷ったときは、一番やさしい選択を。',
+  'ここまで来ただけで、ちゃんとえらい。',
+  '余白のある一日も、悪くないよね。'
+];
+
+const SUNDAY_MESSAGES = [
+  '今日は休むための日。何もしなくても花丸。',
+  '予定を詰め込まない日曜日も、とても贅沢。',
+  '明日のことはまだ置いて、今の心地よさを味わおう。',
+  'ゆっくり寝たり、好きなものを眺めたりしてね。',
+  '心がふっと緩む時間がありますように。'
+];
+
+const MONDAY_MESSAGES = [
+  '週の始まりは、エンジンを温めるだけで十分。',
+  '月曜日は「開いた」だけで百点満点。',
+  '全部やろうとしなくてOK。最初の一歩だけ。',
+  '少し重たい朝も、あなたのペースで大丈夫。',
+  '今週も、小さなごほうびを忘れずに。'
 ];
 
 const STICKER_CATEGORIES = ['すべて', '植物・花', '動物', 'カフェ・食べ物', '装飾'];
@@ -33,7 +55,8 @@ const STICKER_CATALOG = [
   { id: 's_croissant', icon: '🥐', label: 'クロワッサン', category: 'カフェ・食べ物', price: 20, img: 'images/stickers/s_croissant.png' },
   { id: 's_cake', icon: '🍰', label: 'ショートケーキ', category: 'カフェ・食べ物', price: 30, img: 'images/stickers/s_cake.png' },
   { id: 's_tea', icon: '🫖', label: 'ティーポット', category: 'カフェ・食べ物', price: 25, img: 'images/stickers/s_tea.png' },
-  { id: 's_stamp', icon: '📮', label: 'あかい切手', category: '装飾', price: 20, img: 'images/stickers/s_stamp.png' },
+  { id: 's_cookie', icon: '🍪', label: 'クッキー', category: 'カフェ・食べ物', price: 20, img: 'images/stickers/s_cookie.png' },
+  { id: 's_stamp', icon: '📮', label: 'お花の切手', category: '装飾', price: 20, img: 'images/stickers/s_stamp.png' },
   { id: 's_letter', icon: '💌', label: 'シーリング手紙', category: '装飾', price: 25, img: 'images/stickers/s_letter.png' },
   { id: 's_ribbon', icon: '🎀', label: 'サテンリボン', category: '装飾', price: 15, img: 'images/stickers/s_ribbon.png' }
 ];
