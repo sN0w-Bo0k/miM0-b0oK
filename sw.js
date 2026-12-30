@@ -1,10 +1,11 @@
-const CACHE_NAME = 'mimo-cache-v19';
+const CACHE_NAME = 'mimo-cache-v20';
 const ASSETS = [
   './',
   './index.html',
   './css/style.css',
   './js/storage.js',
-  './js/main.js'
+  './js/main.js',
+  './images/icons/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (event) => {
