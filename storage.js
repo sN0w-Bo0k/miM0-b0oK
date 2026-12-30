@@ -1,0 +1,75 @@
+const STORAGE_KEYS = {
+  POINTS: 'mimo_v5_points',
+  CHALLENGES: 'mimo_v5_challenges',
+  COMPLETED: 'mimo_v5_completed_today',
+  STICKERS: 'mimo_v5_stickers',
+  REWARDS: 'mimo_v5_rewards',
+  TICKETS: 'mimo_v5_tickets',
+  MSG_INDEX: 'mimo_v5_dailyMessageIndex',
+  NOTEBOOK: 'mimo_v5_notebook_items',      // 旧形式（自動移行用）
+  NOTEBOOK_PAGES: 'mimo_v5_notebook_pages' // 新形式：月別＋複数ページ＋紙面種別
+};
+
+const DAILY_MESSAGES = [
+  '今日は少しだけでも十分。',
+  '昨日より一歩進めたら、それで花丸。',
+  'お休みの日も、あなたの大切な一日。',
+  '今日もここを開いてくれてありがとう。',
+  'できることから、ひとつずつ。',
+  '深呼吸ひとつでも、素敵な前進。'
+];
+
+const STICKER_CATEGORIES = ['すべて', '植物・花', '動物', 'カフェ・食べ物', '装飾'];
+const STICKER_CATALOG = [
+  { id: 's_daisy', icon: '🌼', label: 'マーガレット', category: '植物・花', price: 15, img: 'images/stickers/s_daisy.png' },
+  { id: 's_olive', icon: '🌿', label: 'オリーブの枝', category: '植物・花', price: 15, img: 'images/stickers/s_olive.png' },
+  { id: 's_tulip', icon: '🌷', label: 'チューリップ', category: '植物・花', price: 20, img: 'images/stickers/s_tulip.png' },
+  { id: 's_clover', icon: '🍀', label: 'よつば', category: '植物・花', price: 20, img: 'images/stickers/s_clover.png' },
+  { id: 's_cat', icon: '🐈', label: 'くろねこ', category: '動物', price: 25, img: 'images/stickers/s_cat.png' },
+  { id: 's_rabbit', icon: '🐇', label: 'うさぎさん', category: '動物', price: 25, img: 'images/stickers/s_rabbit.png' },
+  { id: 's_bird', icon: '🕊️', label: 'ことり', category: '動物', price: 20, img: 'images/stickers/s_bird.png' },
+  { id: 's_bear', icon: '🧸', label: 'くまのぬいぐるみ', category: '動物', price: 30, img: 'images/stickers/s_bear.png' },
+  { id: 's_coffee', icon: '☕', label: 'カフェラテ', category: 'カフェ・食べ物', price: 15, img: 'images/stickers/s_coffee.png' },
+  { id: 's_croissant', icon: '🥐', label: 'クロワッサン', category: 'カフェ・食べ物', price: 20, img: 'images/stickers/s_croissant.png' },
+  { id: 's_cake', icon: '🍰', label: 'ショートケーキ', category: 'カフェ・食べ物', price: 30, img: 'images/stickers/s_cake.png' },
+  { id: 's_tea', icon: '🫖', label: 'ティーポット', category: 'カフェ・食べ物', price: 25, img: 'images/stickers/s_tea.png' },
+  { id: 's_stamp', icon: '📮', label: 'お花の切手', category: '装飾', price: 20, img: 'images/stickers/s_stamp.png' },
+  { id: 's_letter', icon: '💌', label: 'シーリング手紙', category: '装飾', price: 25, img: 'images/stickers/s_letter.png' },
+  { id: 's_ribbon', icon: '🎀', label: 'サテンリボン', category: '装飾', price: 15, img: 'images/stickers/s_ribbon.png' }
+];
+
+/* コラージュ素材（マステ・タグ・クラフト紙・英字新聞） */
+const COLLAGE_CATALOG = [
+  { id: 'm_olive', kind: 'tape_olive', label: 'オリーブ斜線マステ', img: 'images/collage/m_olive.png' },
+  { id: 'm_terra', kind: 'tape_terra', label: 'テラコッタ水玉マステ', img: 'images/collage/m_terra.png' },
+  { id: 'tag_kraft', kind: 'tag', label: 'クラフト値札タグ', text: 'NOTE NO.01', img: 'images/collage/tag_kraft.png' },
+  { id: 'p_kraft', kind: 'kraft', label: 'クラフト紙の切れ端', text: 'KEEP GOING', img: 'images/collage/p_kraft.png' },
+  { id: 'p_news', kind: 'newspaper', label: '英字新聞の切り抜き', headline: 'THE DAILY MIMO', body: 'Quiet mornings & small victories.', img: 'images/collage/p_news.png' },
+
+  // 追加：透過PNGコラージュ素材（既存SVGは維持）
+  { id: 'c_stamp_h', kind: 'image', label: '英国切手（横）', img: 'images/collage/postage-stamp_h.png', maxW: 110, maxH: 70 },
+  { id: 'c_stamp_v', kind: 'image', label: '英国切手（縦）', img: 'images/collage/postage-stamp_v.png', maxW: 70, maxH: 110 },
+  { id: 'c_price_tag', kind: 'image', label: 'ヴィンテージ値札', img: 'images/collage/price-tag.png', maxW: 100, maxH: 130 },
+  { id: 'c_news_png', kind: 'image', label: '新聞切り抜き（PNG）', img: 'images/collage/newspaper.png', maxW: 170, maxH: 130, imgClass: 'nb-blend-multiply' }
+];
+
+/* 英国風・レトロスタンプ（すべて英語＋日付入り） */
+const STAMP_CATALOG = [
+  { id: 'st_rect_archive', shape: 'rect', label: 'ARCHIVED', sub: 'LONDON · EST. 1924', color: '#3E332B' },
+  { id: 'st_frame_classic', shape: 'frame', label: 'WELL DONE', sub: 'SMALL STEPS', color: '#C87F65' },
+  { id: 'st_text_only', shape: 'text', label: 'Take It Easy', sub: 'MIMO EDITION', color: '#5E6A52' },
+  { id: 'st_post_wave', shape: 'wave', label: 'MIMO POST', sub: 'GREAT BRITAIN', color: '#8C7A78' }
+];
+
+const DEFAULT_CHALLENGES = [
+  { id: 'c1', title: '白湯を飲む', frequency: '毎日', points: 5, note: '一口だけでもOK', paused: false },
+  { id: 'c2', title: '5分だけストレッチ', frequency: '毎日', points: 10, note: '肩を回すだけでも◎', paused: false },
+  { id: 'c3', title: '机の上を少し片付ける', frequency: '不定期', points: 10, note: 'コップを1つ下げるなど', paused: false },
+  { id: 'c4', title: '好きな飲み物でひと息つく', frequency: '週に数回', points: 5, note: 'ほっとする時間', paused: false }
+];
+
+const DEFAULT_REWARDS = [
+  { id: 'r1', title: '好きなお菓子を1つ買う', cost: 20, note: 'コンビニスイーツもOK' },
+  { id: 'r2', title: '入浴剤を入れてゆっくり温まる', cost: 30, note: 'お気に入りの香りで' },
+  { id: 'r3', title: 'カフェで好きなドリンクを頼む', cost: 50, note: '自分だけのひととき' }
+];
