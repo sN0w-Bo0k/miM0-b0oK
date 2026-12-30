@@ -27,7 +27,7 @@ const STICKER_CATALOG = [
   { id: 's_clover', icon: '🍀', label: 'よつば', category: '植物・花', price: 20, img: 'images/stickers/s_clover.png' },
   { id: 's_cat', icon: '🐈', label: 'くろねこ', category: '動物', price: 25, img: 'images/stickers/s_cat.png' },
   { id: 's_rabbit', icon: '🐇', label: 'うさぎさん', category: '動物', price: 25, img: 'images/stickers/s_rabbit.png' },
-  { id: 's_bird', icon: '🕊️', label: 'しろい小鳥', category: '動物', price: 20, img: 'images/stickers/s_bird.png' },
+  { id: 's_bird', icon: '🕊️', label: 'ことり', category: '動物', price: 20, img: 'images/stickers/s_bird.png' },
   { id: 's_bear', icon: '🧸', label: 'くまのぬいぐるみ', category: '動物', price: 30, img: 'images/stickers/s_bear.png' },
   { id: 's_coffee', icon: '☕', label: 'カフェラテ', category: 'カフェ・食べ物', price: 15, img: 'images/stickers/s_coffee.png' },
   { id: 's_croissant', icon: '🥐', label: 'クロワッサン', category: 'カフェ・食べ物', price: 20, img: 'images/stickers/s_croissant.png' },
