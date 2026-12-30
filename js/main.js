@@ -1365,3 +1365,84 @@ window.addEventListener('DOMContentLoaded', () => {
   setStickerSubTab('notebook');
   switchTab('home');
 });
+
+function exportMimoBackup() {
+  saveData();
+  const payload = {
+    app: 'mimo',
+    version: 5,
+    exportedAt: new Date().toISOString(),
+    data: {}
+  };
+
+  Object.entries(STORAGE_KEYS).forEach(([k, storageKey]) => {
+    payload.data[storageKey] = localStorage.getItem(storageKey);
+  });
+
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const stamp = getTodayKey();
+  a.href = url;
+  a.download = `mimo-backup-${stamp}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast('バックアップJSONを保存しました');
+}
+
+function triggerImportMimoBackup() {
+  const input = document.getElementById('mimo-backup-file');
+  if (input) {
+    input.value = '';
+    input.click();
+  }
+}
+
+function importMimoBackup(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || '{}'));
+      const dataMap = parsed && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+
+      const validKeys = Object.values(STORAGE_KEYS);
+      const hasAnyKey = validKeys.some((key) => Object.prototype.hasOwnProperty.call(dataMap, key));
+      if (!hasAnyKey) {
+        showToast('mimoのバックアップ形式ではありません');
+        return;
+      }
+
+      if (!confirm('現在の端末データをバックアップ内容で上書きしますか？')) return;
+
+      validKeys.forEach((key) => {
+        if (Object.prototype.hasOwnProperty.call(dataMap, key) && dataMap[key] !== null) {
+          localStorage.setItem(key, String(dataMap[key]));
+        }
+      });
+
+      loadData();
+      currentNbMonth = getCurrentMonthKey();
+      currentNbPageId = null;
+      selectedNbId = null;
+      notebookItems = getActiveNotebookPage().items;
+
+      renderHeader();
+      renderPoints();
+      renderHomeChallenges();
+      renderAllChallenges();
+      renderStickers();
+      renderRewards();
+      renderNotebook();
+      showToast('バックアップを復元しました');
+    } catch (err) {
+      console.error('importMimoBackup error:', err);
+      showToast('読み込みに失敗しました');
+    }
+  };
+  reader.readAsText(file);
+}
