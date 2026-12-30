@@ -301,7 +301,9 @@ function completeChallenge(id) {
 }
 
 function openStickerAwardModal(sticker) {
-  document.getElementById('awarded-sticker-icon').textContent = sticker.icon;
+  const iconEl = document.getElementById('awarded-sticker-icon');
+  iconEl.classList.remove('has-image');
+  iconEl.innerHTML = stickerVisualHtml(sticker, 'text-4xl');
   document.getElementById('awarded-sticker-name').textContent = sticker.label;
   document.getElementById('sticker-award-modal').classList.remove('hidden');
 }
