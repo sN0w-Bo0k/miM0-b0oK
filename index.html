@@ -191,6 +191,22 @@
             </div>
           </div>
         </details>
+        <div class="mt-4 pt-3 border-t border-mimo-border/60 text-mimo-muted space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold">古い手帳ページの整理</span>
+            <span id="nb-cleanup-preview" class="text-[10px] font-en"></span>
+          </div>
+          <div class="flex gap-2">
+            <select id="nb-cleanup-cutoff" onchange="updateNotebookCleanupPreview()" class="flex-1 bg-mimo-bg border border-mimo-border px-2.5 py-2 text-xs text-mimo-mocha">
+              <option value="prev-year">前年より前（例: 2025年以前）</option>
+              <option value="12m">1年以上前</option>
+              <option value="24m">2年以上前</option>
+            </select>
+            <button type="button" onclick="openNotebookCleanupModal()" class="bg-mimo-terracottaLight border border-mimo-terracotta/50 text-mimo-terracotta text-xs font-bold px-3.5 py-2 hover:opacity-85 transition">
+              まとめて整理
+            </button>
+          </div>
+        </div>
       </section>
 
       <!-- ===================================== -->
@@ -752,6 +768,21 @@
         <div class="flex gap-2.5">
           <button onclick="closeNotebookPageDeleteModal()" class="flex-1 bg-mimo-bg border border-mimo-border text-mimo-muted text-xs font-bold py-2.5">やめておく</button>
           <button onclick="confirmDeleteNotebookPage()" class="flex-1 bg-mimo-terracotta text-mimo-card text-xs font-bold py-2.5">削除する</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10. 手帳：古いページ一括整理モーダル -->
+    <div id="nb-cleanup-modal" class="hidden fixed inset-0 bg-mimo-mocha/45 backdrop-blur-[1px] z-[210] flex items-center justify-center p-6">
+      <div class="bg-mimo-card w-full max-w-[340px] border-2 border-mimo-mocha shadow-2xl p-5 text-center space-y-4">
+        <p class="text-sm font-bold text-mimo-mocha">古い手帳ページをまとめて整理しますか？</p>
+        <p id="nb-cleanup-desc" class="text-xs text-mimo-muted leading-relaxed"></p>
+        <button type="button" onclick="exportMimoBackup()" class="w-full bg-mimo-bg border border-mimo-mocha/40 text-mimo-mocha text-xs font-bold py-2 hover:bg-mimo-kraft/40 transition">
+          先にJSONバックアップを保存する
+        </button>
+        <div class="flex gap-2.5">
+          <button type="button" onclick="closeNotebookCleanupModal()" class="flex-1 bg-mimo-bg border border-mimo-border text-mimo-muted text-xs font-bold py-2.5">やめておく</button>
+          <button type="button" onclick="confirmCleanupNotebookPages()" class="flex-1 bg-mimo-terracotta text-mimo-card text-xs font-bold py-2.5">まとめて削除</button>
         </div>
       </div>
     </div>

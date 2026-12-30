@@ -1390,6 +1390,7 @@ function toggleScreenshotMode() {
 
 window.addEventListener('DOMContentLoaded', () => {
   loadData();
+  updateNotebookCleanupPreview();
   renderHeader();
   renderPoints();
   renderHomeChallenges();
@@ -1517,4 +1518,84 @@ function importMimoBackup(event) {
     }
   };
   reader.readAsText(file);
+}
+
+function getCleanupCutoffMonthKey(mode) {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = now.getMonth(); // 0-indexed
+
+  if (mode === 'prev-year') {
+    return `${y}-01`; // 今年1月未満（＝前年以前）
+  }
+  const monthsBack = mode === '24m' ? 24 : 12;
+  const cutoffDate = new Date(y, m - monthsBack, 1);
+  return `${cutoffDate.getFullYear()}-${String(cutoffDate.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function getCleanupTargetPages(mode) {
+  const cutoff = getCleanupCutoffMonthKey(mode);
+  return notebookPages.filter(p => typeof p.month === 'string' && p.month < cutoff);
+}
+
+function updateNotebookCleanupPreview() {
+  const select = document.getElementById('nb-cleanup-cutoff');
+  const label = document.getElementById('nb-cleanup-preview');
+  if (!select || !label) return;
+
+  const targets = getCleanupTargetPages(select.value);
+  label.textContent = `対象 ${targets.length} ページ`;
+}
+
+function openNotebookCleanupModal() {
+  const select = document.getElementById('nb-cleanup-cutoff');
+  const mode = select ? select.value : 'prev-year';
+  const targets = getCleanupTargetPages(mode);
+
+  if (targets.length === 0) {
+    showToast('整理対象の古いページはありません');
+    return;
+  }
+
+  const remainingCount = notebookPages.length - targets.length;
+  const cutoff = getCleanupCutoffMonthKey(mode);
+  const desc = document.getElementById('nb-cleanup-desc');
+  if (desc) {
+    desc.textContent = `${cutoff.replace('-', '.')} より前の ${targets.length} ページを削除します（残りは ${remainingCount} ページ）。先にJSONを保存しておくのがおすすめです。`;
+  }
+
+  document.getElementById('nb-cleanup-modal').classList.remove('hidden');
+}
+
+function closeNotebookCleanupModal() {
+  document.getElementById('nb-cleanup-modal').classList.add('hidden');
+}
+
+function confirmCleanupNotebookPages() {
+  const select = document.getElementById('nb-cleanup-cutoff');
+  const mode = select ? select.value : 'prev-year';
+  const targets = getCleanupTargetPages(mode);
+  if (targets.length === 0) {
+    closeNotebookCleanupModal();
+    return;
+  }
+
+  const targetIds = new Set(targets.map(p => p.id));
+  notebookPages = notebookPages.filter(p => !targetIds.has(p.id));
+  targetIds.forEach(id => delete nbHistoryMap[id]);
+
+  // 消えたページを開いていた場合は現在月に戻す
+  if (targetIds.has(currentNbPageId)) {
+    currentNbPageId = null;
+    currentNbMonth = getCurrentMonthKey();
+  }
+  selectedNbId = null;
+  notebookItems = getActiveNotebookPage().items;
+
+  saveData();
+  closeNotebookCleanupModal();
+  updateNotebookCleanupPreview();
+  renderNotebook();
+  setNbStatus('自動保存済み');
+  showToast(`${targets.length}ページを整理しました`);
 }
