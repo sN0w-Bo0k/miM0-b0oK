@@ -132,7 +132,6 @@ function getActiveNotebookPage() {
         items: []
       };
       notebookPages.push(page);
-      saveData();
     }
     currentNbPageId = page.id;
   }
@@ -215,7 +214,6 @@ function renderHeader() {
   document.getElementById('header-date').textContent =
     `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')} ${days[dayOfWeek]}`;
 
-  const seed = now.getFullYear() + now.getMonth() + now.getDate();
   let pool = DAILY_MESSAGES;
   if (dayOfWeek === 0 && Array.isArray(SUNDAY_MESSAGES) && SUNDAY_MESSAGES.length > 0) {
     pool = SUNDAY_MESSAGES;
@@ -223,8 +221,40 @@ function renderHeader() {
     pool = MONDAY_MESSAGES;
   }
 
-  const msgIndex = seed % pool.length;
-  localStorage.setItem(STORAGE_KEYS.MSG_INDEX, String(msgIndex));
+  const todayKey = getTodayKey();
+  let msgIndex = null;
+
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.MSG_INDEX);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (
+        parsed &&
+        parsed.date === todayKey &&
+        Number.isInteger(parsed.index) &&
+        parsed.index >= 0 &&
+        parsed.index < pool.length
+      ) {
+        msgIndex = parsed.index;
+      }
+    }
+  } catch (e) {
+    msgIndex = null;
+  }
+
+  if (msgIndex === null) {
+    const seed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+    msgIndex = seed % pool.length;
+    try {
+      localStorage.setItem(
+        STORAGE_KEYS.MSG_INDEX,
+        JSON.stringify({ date: todayKey, index: msgIndex })
+      );
+    } catch (e) {
+      console.error('save daily message index error:', e);
+    }
+  }
+
   document.getElementById('daily-message').textContent = pool[msgIndex];
 }
 
@@ -776,7 +806,9 @@ function onNbItemPointerDown(e) {
   if (!item) return;
 
   const canvas = document.getElementById('notebook-canvas');
+  if (!canvas) return;
   const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
 
   dragState = {
     id,
@@ -795,6 +827,7 @@ function onNbItemPointerDown(e) {
 }
 
 window.addEventListener('pointermove', (e) => {
+  if (!dragState || !dragState.rectW || !dragState.rectH) return;
   if (!dragState) return;
   const item = notebookItems.find(i => i.id === dragState.id);
   if (!item) return;
@@ -1400,6 +1433,40 @@ function triggerImportMimoBackup() {
   }
 }
 
+function isValidBackupEntry(key, rawValue) {
+  if (typeof rawValue !== 'string') return false;
+
+  if (key === STORAGE_KEYS.POINTS) {
+    const num = Number(rawValue);
+    return Number.isFinite(num) && Number.isInteger(num);
+  }
+
+  try {
+    const parsed = JSON.parse(rawValue);
+    if (
+      key === STORAGE_KEYS.CHALLENGES ||
+      key === STORAGE_KEYS.REWARDS ||
+      key === STORAGE_KEYS.TICKETS ||
+      key === STORAGE_KEYS.NOTEBOOK ||
+      key === STORAGE_KEYS.NOTEBOOK_PAGES
+    ) {
+      return Array.isArray(parsed);
+    }
+    if (
+      key === STORAGE_KEYS.COMPLETED ||
+      key === STORAGE_KEYS.STICKERS
+    ) {
+      return parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed);
+    }
+    if (key === STORAGE_KEYS.MSG_INDEX) {
+      return parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed);
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
 function importMimoBackup(event) {
   const file = event.target.files && event.target.files[0];
   if (!file) return;
@@ -1411,20 +1478,23 @@ function importMimoBackup(event) {
       const dataMap = parsed && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
 
       const validKeys = Object.values(STORAGE_KEYS);
-      const hasAnyKey = validKeys.some((key) => Object.prototype.hasOwnProperty.call(dataMap, key));
-      if (!hasAnyKey) {
-        showToast('mimoのバックアップ形式ではありません');
+      const entriesToRestore = validKeys
+        .filter((key) => Object.prototype.hasOwnProperty.call(dataMap, key) && dataMap[key] !== null)
+        .map((key) => [key, String(dataMap[key])])
+        .filter(([key, rawValue]) => isValidBackupEntry(key, rawValue));
+
+      if (entriesToRestore.length === 0) {
+        showToast('復元できるmimoのバックアップデータがありません');
         return;
       }
 
       if (!confirm('現在の端末データをバックアップ内容で上書きしますか？')) return;
 
-      validKeys.forEach((key) => {
-        if (Object.prototype.hasOwnProperty.call(dataMap, key) && dataMap[key] !== null) {
-          localStorage.setItem(key, String(dataMap[key]));
-        }
+      entriesToRestore.forEach(([key, rawValue]) => {
+        localStorage.setItem(key, rawValue);
       });
 
+      nbHistoryMap = {};
       loadData();
       currentNbMonth = getCurrentMonthKey();
       currentNbPageId = null;
