@@ -170,6 +170,27 @@
           </div>
           <div id="home-sticker-preview" class="grid grid-cols-4 gap-2"></div>
         </div>
+
+        <details class="mt-6 pt-3 border-t border-mimo-border/60 text-mimo-muted">
+          <summary class="text-[11px] font-bold cursor-pointer select-none flex items-center justify-between py-1 hover:text-mimo-mocha transition">
+            <span>データ管理・バックアップ（機種変更用）</span>
+            <span class="font-en text-[10px]">JSON</span>
+          </summary>
+          <div class="pt-2.5 pb-1 space-y-2.5">
+            <p class="text-[10px] leading-relaxed">
+              ポイント・シール・チケット・手帳ページをファイルに保存し、別端末で復元できます。
+            </p>
+            <div class="flex gap-2">
+              <button type="button" onclick="exportMimoBackup()" class="flex-1 bg-mimo-mocha text-mimo-card text-xs font-bold py-2 hover:bg-mimo-olive transition">
+                書き出し
+              </button>
+              <button type="button" onclick="triggerImportMimoBackup()" class="flex-1 bg-mimo-bg border border-mimo-border text-mimo-mocha text-xs font-bold py-2 hover:border-mimo-mocha transition">
+                読み込み
+              </button>
+              <input id="mimo-backup-file" type="file" accept=".json,application/json" class="hidden" onchange="importMimoBackup(event)" />
+            </div>
+          </div>
+        </details>
       </section>
 
       <!-- ===================================== -->
