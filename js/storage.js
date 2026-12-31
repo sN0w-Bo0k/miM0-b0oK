@@ -41,7 +41,7 @@ const MONDAY_MESSAGES = [
   '今週も、小さなごほうびを忘れずに。'
 ];
 
-const STICKER_CATEGORIES = ['すべて', '植物・花', '動物', 'カフェ・食べ物', '装飾'];
+const STICKER_CATEGORIES = ['すべて', '植物・花', '動物', 'カフェ・食べ物', '装飾', '宝石'];
 const STICKER_CATALOG = [
   { id: 's_daisy', icon: '🌼', label: 'マーガレット', category: '植物・花', price: 15, img: 'images/stickers/s_daisy.png' },
   { id: 's_olive', icon: '🌿', label: 'オリーブの枝', category: '植物・花', price: 15, img: 'images/stickers/s_olive.png' },
@@ -58,7 +58,19 @@ const STICKER_CATALOG = [
   { id: 's_cookie', icon: '🍪', label: 'クッキー', category: 'カフェ・食べ物', price: 20, img: 'images/stickers/s_cookie.png' },
   { id: 's_stamp', icon: '📮', label: 'お花の切手', category: '装飾', price: 20, img: 'images/stickers/s_stamp.png' },
   { id: 's_letter', icon: '💌', label: 'シーリング手紙', category: '装飾', price: 25, img: 'images/stickers/s_letter.png' },
-  { id: 's_ribbon', icon: '🎀', label: 'サテンリボン', category: '装飾', price: 15, img: 'images/stickers/s_ribbon.png' }
+  { id: 's_ribbon', icon: '🎀', label: 'サテンリボン', category: '装飾', price: 15, img: 'images/stickers/s_ribbon.png' },
+  { id: 's_garnet', icon: '💎', label: 'ガーネット', category: '宝石', price: 30, img: 'images/stickers/s_garnet.png' },
+  { id: 's_amethyst', icon: '💎', label: 'アメジスト', category: '宝石', price: 30, img: 'images/stickers/s_amethyst.png' },
+  { id: 's_aquamarine', icon: '💎', label: 'アクアマリン', category: '宝石', price: 30, img: 'images/stickers/s_aquamarine.png' },
+  { id: 's_diamond', icon: '💎', label: 'ダイヤモンド', category: '宝石', price: 30, img: 'images/stickers/s_diamond.png' },
+  { id: 's_emerald', icon: '💎', label: 'エメラルド', category: '宝石', price: 30, img: 'images/stickers/s_emerald.png' },
+  { id: 's_moonstone', icon: '💎', label: 'ムーンストーン', category: '宝石', price: 30, img: 'images/stickers/s_moonstone.png' },
+  { id: 's_ruby', icon: '💎', label: 'ルビー', category: '宝石', price: 30, img: 'images/stickers/s_ruby.png' },
+  { id: 's_peridot', icon: '💎', label: 'ペリドット', category: '宝石', price: 30, img: 'images/stickers/s_peridot.png' },
+  { id: 's_blue-sapphire', icon: '💎', label: 'ブルーサファイア', category: '宝石', price: 30, img: 'images/stickers/s_blue-sapphire.png' },
+  { id: 's_opal', icon: '💎', label: 'オパール', category: '宝石', price: 30, img: 'images/stickers/s_opal.png' },
+  { id: 's_topaz', icon: '💎', label: 'トパーズ', category: '宝石', price: 30, img: 'images/stickers/s_topaz.png' },
+  { id: 's_turquoise', icon: '💎', label: 'ターコイズ', category: '宝石', price: 30, img: 'images/stickers/s_turquoise.png' }
 ];
 
 /* コラージュ素材（マステ・タグ・クラフト紙・英字新聞） */
