@@ -61,7 +61,7 @@ const STICKER_CATALOG = [
   { id: 's_lemon-tart', icon: '🍋', label: 'レモンタルト', category: 'カフェ・食べ物', price: 25, img: 'images/stickers/s_lemon-tart.png' },
   { id: 's_teacup', icon: '☕', label: '紅茶', category: 'カフェ・食べ物', price: 15, img: 'images/stickers/s_teacup.png' },
   { id: 's_apple-pie', icon: '🍎', label: 'アップルパイ', category: 'カフェ・食べ物', price: 25, img: 'images/stickers/s_apple-pie.png' },
-  { id: 's_sugar-pot', icon: '🫖', label: 'シュガーポット', category: 'カフェ・食べ物', price: 20, img: 'images/stickers/s_sugar-pot' },
+  { id: 's_sugar-pot', icon: '🫖', label: 'シュガーポット', category: 'カフェ・食べ物', price: 20, img: 'images/stickers/s_sugar-pot.png' },
   { id: 's_bonbon-choco_hexagon', icon: '🍫', label: 'ボンボン・ショコラ', category: 'カフェ・食べ物', price: 25, img: 'images/stickers/s_bonbon-choco_hexagon.png' },
   { id: 's_bonbon-choco-heart', icon: '🍫', label: 'ボンボン・ショコラ', category: 'カフェ・食べ物', price: 25, img: 'images/stickers/s_bonbon-choco-heart.png' },
   { id: 's_bonbon-choco-square', icon: '🍫', label: 'ボンボン・ショコラ', category: 'カフェ・食べ物', price: 25, img: 'images/stickers/s_bonbon-choco-square.png' },
