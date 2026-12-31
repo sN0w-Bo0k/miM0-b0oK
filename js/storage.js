@@ -41,12 +41,14 @@ const MONDAY_MESSAGES = [
   '今週も、小さなごほうびを忘れずに。'
 ];
 
-const STICKER_CATEGORIES = ['すべて', '植物・花', '動物', 'カフェ・食べ物', '装飾', '宝石'];
+const STICKER_CATEGORIES = ['すべて', '植物・花', '動物', 'カフェ・食べ物', '装飾', '宝石', '写真'];
 const STICKER_CATALOG = [
   { id: 's_daisy', icon: '🌼', label: 'マーガレット', category: '植物・花', price: 15, img: 'images/stickers/s_daisy.png' },
   { id: 's_olive', icon: '🌿', label: 'オリーブの枝', category: '植物・花', price: 15, img: 'images/stickers/s_olive.png' },
   { id: 's_tulip', icon: '🌷', label: 'チューリップ', category: '植物・花', price: 20, img: 'images/stickers/s_tulip.png' },
   { id: 's_clover', icon: '🍀', label: 'よつば', category: '植物・花', price: 20, img: 'images/stickers/s_clover.png' },
+  { id: 's_carnation', icon: '🌼', label: 'カーネーション', category: '植物・花', price: 20, img: 'images/stickers/s_carnation.png' },
+  { id: 's_sweet-pea', icon: '🌼', label: 'スイートピー', category: '植物・花', price: 20, img: 'images/stickers/s_sweet-pea.png' },
   { id: 's_cat', icon: '🐈', label: 'くろねこ', category: '動物', price: 25, img: 'images/stickers/s_cat.png' },
   { id: 's_rabbit', icon: '🐇', label: 'うさぎさん', category: '動物', price: 25, img: 'images/stickers/s_rabbit.png' },
   { id: 's_bird', icon: '🕊️', label: 'ことり', category: '動物', price: 20, img: 'images/stickers/s_bird.png' },
@@ -56,6 +58,14 @@ const STICKER_CATALOG = [
   { id: 's_cake', icon: '🍰', label: 'ショートケーキ', category: 'カフェ・食べ物', price: 30, img: 'images/stickers/s_cake.png' },
   { id: 's_tea', icon: '🫖', label: 'ティーポット', category: 'カフェ・食べ物', price: 25, img: 'images/stickers/s_tea.png' },
   { id: 's_cookie', icon: '🍪', label: 'クッキー', category: 'カフェ・食べ物', price: 20, img: 'images/stickers/s_cookie.png' },
+  { id: 's_lemon-tart', icon: '🍋', label: 'レモンタルト', category: 'カフェ・食べ物', price: 25, img: 'images/stickers/s_lemon-tart.png' },
+  { id: 's_teacup', icon: '☕', label: '紅茶', category: 'カフェ・食べ物', price: 15, img: 'images/stickers/s_teacup.png' },
+  { id: 's_apple-pie', icon: '🍎', label: 'アップルパイ', category: 'カフェ・食べ物', price: 25, img: 'images/stickers/s_apple-pie.png' },
+  { id: 's_sugar-pot', icon: '🫖', label: 'シュガーポット', category: 'カフェ・食べ物', price: 20, img: 'images/stickers/s_sugar-pot' },
+  { id: 's_bonbon-choco_hexagon', icon: '🍫', label: 'ボンボン・ショコラ', category: 'カフェ・食べ物', price: 25, img: 'images/stickers/s_bonbon-choco_hexagon.png' },
+  { id: 's_bonbon-choco-heart', icon: '🍫', label: 'ボンボン・ショコラ', category: 'カフェ・食べ物', price: 25, img: 'images/stickers/s_bonbon-choco-heart.png' },
+  { id: 's_bonbon-choco-square', icon: '🍫', label: 'ボンボン・ショコラ', category: 'カフェ・食べ物', price: 25, img: 'images/stickers/s_bonbon-choco-square.png' },
+  { id: 's_Truffle-choco', icon: '🍫', label: 'トリュフチョコレート', category: 'カフェ・食べ物', price: 25, img: 'images/stickers/s_Truffle-choco.png' },
   { id: 's_stamp', icon: '📮', label: 'お花の切手', category: '装飾', price: 20, img: 'images/stickers/s_stamp.png' },
   { id: 's_letter', icon: '💌', label: 'シーリング手紙', category: '装飾', price: 25, img: 'images/stickers/s_letter.png' },
   { id: 's_ribbon', icon: '🎀', label: 'サテンリボン', category: '装飾', price: 15, img: 'images/stickers/s_ribbon.png' },
@@ -70,7 +80,12 @@ const STICKER_CATALOG = [
   { id: 's_blue-sapphire', icon: '💎', label: 'ブルーサファイア', category: '宝石', price: 30, img: 'images/stickers/s_blue-sapphire.png' },
   { id: 's_opal', icon: '💎', label: 'オパール', category: '宝石', price: 30, img: 'images/stickers/s_opal.png' },
   { id: 's_topaz', icon: '💎', label: 'トパーズ', category: '宝石', price: 30, img: 'images/stickers/s_topaz.png' },
-  { id: 's_turquoise', icon: '💎', label: 'ターコイズ', category: '宝石', price: 30, img: 'images/stickers/s_turquoise.png' }
+  { id: 's_turquoise', icon: '💎', label: 'ターコイズ', category: '宝石', price: 30, img: 'images/stickers/s_turquoise.png' },
+  { id: 's_photo_Caffe-latte', icon: '📷', label: 'フォトシール（カフェラテ）', category: '写真', price: 30, img: 'images/stickers/s_photo_Caffe-latte.png' },
+  { id: 's_photo_evening-sky', icon: '📷', label: 'フォトシール（夕空）', category: '写真', price: 30, img: 'images/stickers/s_photo_evening-sky.png' },
+  { id: 's_photo_by-the-window', icon: '📷', label: 'フォトシール（窓辺）', category: '写真', price: 30, img: 'images/stickers/s_photo_by-the-window.png' },
+  { id: 's_photo_flower-field', icon: '📷', label: 'フォトシール（花畑）', category: '写真', price: 30, img: 'images/stickers/s_photo_flower-field.png' },
+  { id: 's_photo_beach', icon: '📷', label: 'フォトシール（浜辺）', category: '写真', price: 30, img: 'images/stickers/s_photo_beach.png' }
 ];
 
 /* コラージュ素材（マステ・タグ・クラフト紙・英字新聞） */
@@ -82,10 +97,16 @@ const COLLAGE_CATALOG = [
   { id: 'p_news', kind: 'newspaper', label: '英字新聞の切り抜き', headline: 'THE DAILY MIMO', body: 'Quiet mornings & small victories.', img: 'images/collage/p_news.png' },
 
   // 追加：透過PNGコラージュ素材（既存SVGは維持）
-  { id: 'c_stamp_h', kind: 'image', label: '英国切手（横）', img: 'images/collage/postage-stamp_h.png', maxW: 110, maxH: 70 },
-  { id: 'c_stamp_v', kind: 'image', label: '英国切手（縦）', img: 'images/collage/postage-stamp_v.png', maxW: 70, maxH: 110 },
-  { id: 'c_price_tag', kind: 'image', label: 'ヴィンテージ値札', img: 'images/collage/price-tag.png', maxW: 100, maxH: 130 },
-  { id: 'c_news_png', kind: 'image', label: '新聞切り抜き（PNG）', img: 'images/collage/newspaper.png', maxW: 170, maxH: 130, imgClass: 'nb-blend-multiply' }
+  { id: 'c_stamp_h', kind: 'image', label: '英国切手（横）', img: 'images/collage/c_postage-stamp_h.png', maxW: 110, maxH: 70 },
+  { id: 'c_stamp_v', kind: 'image', label: '英国切手（縦）', img: 'images/collage/c_postage-stamp_v.png', maxW: 70, maxH: 110 },
+  { id: 'c_price_tag', kind: 'image', label: 'ヴィンテージ値札', img: 'images/collage/c_price-tag.png', maxW: 100, maxH: 130 },
+  { id: 'c_kraft-paper', kind: 'image', label: 'クラフト紙', img: 'images/collage/c_kraft-paper.png', maxW: 170, maxH: 130, imgClass: 'nb-blend-multiply' },
+  { id: 'c_news_png', kind: 'image', label: '新聞切り抜き（PNG）', img: 'images/collage/c_newspaper.png', maxW: 170, maxH: 130, imgClass: 'nb-blend-multiply' },
+  { id: 'c_lace-paper_circle_l', kind: 'image', label: 'レースペーパー（丸）', img: 'images/collage/c_lace-paper_circle_l.png', maxW: 150, maxH: 150 },
+  { id: 'c_lace-paper_corner', kind: 'image', label: 'レースペーパー（角）', img: 'images/collage/c_lace-paper_corner.png', maxW: 80, maxH: 80 },
+  { id: 'c_lace-paper_ellipse', kind: 'image', label: 'レースペーパー（楕円）', img: 'images/collage/c_lace-paper_ellipse.png', maxW: 150, maxH: 150 },
+  { id: 'c_ticket_h', kind: 'image', label: 'チケット（横）', img: 'images/collage/c_ticket_h.png', maxW: 130, maxH: 130 },
+  { id: 'c_ticket_v', kind: 'image', label: 'チケット（縦）', img: 'images/collage/c_ticket_v.png', maxW: 130, maxH: 130 }
 ];
 
 /* 英国風・レトロスタンプ（すべて英語＋日付入り） */
