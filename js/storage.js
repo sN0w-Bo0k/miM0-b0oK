@@ -41,7 +41,7 @@ const MONDAY_MESSAGES = [
   '今週も、小さなごほうびを忘れずに。'
 ];
 
-const STICKER_CATEGORIES = ['すべて', '植物・花', '動物', 'カフェ・食べ物', '装飾', '宝石', '写真'];
+const STICKER_CATEGORIES = ['すべて', '植物・花', '動物', 'カフェ・食べ物', '装飾', '宝石', '写真', '文字'];
 const STICKER_CATALOG = [
   { id: 's_daisy', icon: '🌼', label: 'マーガレット', category: '植物・花', price: 15, img: 'images/stickers/s_daisy.png' },
   { id: 's_olive', icon: '🌿', label: 'オリーブの枝', category: '植物・花', price: 15, img: 'images/stickers/s_olive.png' },
@@ -69,6 +69,7 @@ const STICKER_CATALOG = [
   { id: 's_stamp', icon: '📮', label: 'お花の切手', category: '装飾', price: 20, img: 'images/stickers/s_stamp.png' },
   { id: 's_letter', icon: '💌', label: 'シーリング手紙', category: '装飾', price: 25, img: 'images/stickers/s_letter.png' },
   { id: 's_ribbon', icon: '🎀', label: 'サテンリボン', category: '装飾', price: 15, img: 'images/stickers/s_ribbon.png' },
+  { id: 's_train_ticket', icon: '🎫', label: '列車のチケット', category: '装飾', price: 20, img: 'images/stickers/s_train_ticket.png' },
   { id: 's_garnet', icon: '💎', label: 'ガーネット', category: '宝石', price: 30, img: 'images/stickers/s_garnet.png' },
   { id: 's_amethyst', icon: '💎', label: 'アメジスト', category: '宝石', price: 30, img: 'images/stickers/s_amethyst.png' },
   { id: 's_aquamarine', icon: '💎', label: 'アクアマリン', category: '宝石', price: 30, img: 'images/stickers/s_aquamarine.png' },
@@ -85,7 +86,14 @@ const STICKER_CATALOG = [
   { id: 's_photo_evening-sky', icon: '📷', label: 'フォトシール（夕空）', category: '写真', price: 30, img: 'images/stickers/s_photo_evening-sky.png' },
   { id: 's_photo_by-the-window', icon: '📷', label: 'フォトシール（窓辺）', category: '写真', price: 30, img: 'images/stickers/s_photo_by-the-window.png' },
   { id: 's_photo_flower-field', icon: '📷', label: 'フォトシール（花畑）', category: '写真', price: 30, img: 'images/stickers/s_photo_flower-field.png' },
-  { id: 's_photo_beach', icon: '📷', label: 'フォトシール（浜辺）', category: '写真', price: 30, img: 'images/stickers/s_photo_beach.png' }
+  { id: 's_photo_beach', icon: '📷', label: 'フォトシール（浜辺）', category: '写真', price: 30, img: 'images/stickers/s_photo_beach.png' },
+  { id: 's_photo_film', icon: '📷', label: 'フィルム', category: '写真', price: 35, img: 'images/stickers/s_photo_film.png' },
+  { id: 's_photo_flower', icon: '📷', label: 'フォトシール（お花）', category: '写真', price: 30, img: 'images/stickers/s_photo_flower.png' },
+  { id: 's_photo_hill', icon: '📷', label: 'フォトシール（丘）', category: '写真', price: 30, img: 'images/stickers/s_photo_hill.png' },
+  { id: 's_photo_rose', icon: '📷', label: 'フォトシール（ばら）', category: '写真', price: 30, img: 'images/stickers/s_photo_rose.png' },
+  { id: 's_t_memories', icon: '🖊️', label: 'MEMORIES', category: '文字', price: 15, img: 'images/stickers/s_t_memories.png' },
+  { id: 's_t_snapshot', icon: '🖊️', label: 'SNAPSHOT', category: '文字', price: 15, img: 'images/stickers/s_t_snapshot.png' },
+  { id: 's_t_todays-story', icon: '🖊️', label: 'TODAY\'S STORY', category: '文字', price: 15, img: 'images/stickers/s_t_todays-story.png' }
 ];
 
 /* コラージュ素材（マステ・タグ・クラフト紙・英字新聞） */
@@ -106,7 +114,12 @@ const COLLAGE_CATALOG = [
   { id: 'c_lace-paper_corner', kind: 'image', label: 'レースペーパー（角）', img: 'images/collage/c_lace-paper_corner.png', maxW: 80, maxH: 80 },
   { id: 'c_lace-paper_ellipse', kind: 'image', label: 'レースペーパー（楕円）', img: 'images/collage/c_lace-paper_ellipse.png', maxW: 150, maxH: 150 },
   { id: 'c_ticket_h', kind: 'image', label: 'チケット（横）', img: 'images/collage/c_ticket_h.png', maxW: 130, maxH: 130 },
-  { id: 'c_ticket_v', kind: 'image', label: 'チケット（縦）', img: 'images/collage/c_ticket_v.png', maxW: 130, maxH: 130 }
+  { id: 'c_ticket_v', kind: 'image', label: 'チケット（縦）', img: 'images/collage/c_ticket_v.png', maxW: 130, maxH: 130 },
+  { id: 'c_m_checked', kind: 'image', label: 'ピンクチェックマステ', img: 'images/collage/c_m_checked.png', maxW: 130, maxH: 25, imgClass: 'nb-blend-multiply' },
+  { id: 'c_m_cherry', kind: 'image', label: '桜マステ', img: 'images/collage/c_m_cherry.png', maxW: 130, maxH: 25, imgClass: 'nb-blend-multiply' },
+  { id: 'c_m_flower', kind: 'image', label: 'お花マステ', img: 'images/collage/c_m_flower.png', maxW: 130, maxH: 25, imgClass: 'nb-blend-multiply' },
+  { id: 'c_m_grid', kind: 'image', label: 'ブラウン格子柄マステ', img: 'images/collage/c_m_grid.png', maxW: 130, maxH: 25, imgClass: 'nb-blend-multiply' },
+  { id: 'c_m_striped', kind: 'image', label: '3色ストライプマステ', img: 'images/collage/c_m_striped.png', maxW: 130, maxH: 25, imgClass: 'nb-blend-multiply' }
 ];
 
 /* 英国風・レトロスタンプ（すべて英語＋日付入り） */
